@@ -106,11 +106,16 @@ function patternsTab(kind) {
 // ---- Spreads ----
 const rowsFor = n => Array.from({ length: n }, (_, i) => { const w = n <= 5 ? n : 4; return [i % w, Math.floor(i / w)]; });
 async function makeLayout(from) { const name = await ask('Make a spread', 'Name of the spread', from ? 'My ' + from.name : ''); return name ? Store.add('layouts', from ? { name, hint: from.hint, pos: [...from.pos], at: (from.at || rowsFor(from.pos.length)).map(a => [...a]) } : { name, hint: '', pos: ['First', 'Second', 'Third'], at: rowsFor(3) }) : null; }
+/** The spreads for tonight's moon and for the next classic festival. */
+function nowSpreads() {
+  const by = p => SPREADS.find(s => s.forPage === p), phase = Moon.day(Date.now()).name, f = FESTIVALS.filter(x => x.wheel === 'classic' && by(x.id)).map(x => [x, festNext(x)]).sort((a, b) => a[1].at - b[1].at)[0];
+  return [[by(phase), `Tonight is ${phase}`], f && [by(f[0].id), `${f[0].title} is ${festWhen(f[1])}`]].filter(x => x && x[0]);
+}
 function spreadsTab(kind) {
   const box = h('div', { class: 'scroll' });
   const draw = () => {
-    const row = s => h('button', { class: 'row', onclick: () => openLayout(s, null, kind) }, pic('tarot', 30), h('div', {}, h('b', {}, s.name), h('small', {}, `${plural(s.pos.length, 'card')}${s.hint ? '. ' + s.hint : ''}`))), mine = Store.live('layouts');
-    fill(box, h('div', { class: 'group' }, 'My spreads'), mine.length ? mine.map(row) : h('p', { class: 'pad', style: 'color:var(--dim)' }, 'None yet. Make one, or copy a ready-made spread and change it.'), h('div', { class: 'group' }, 'Ready-made'), SPREADS.map(row));
+    const row = (s, why) => h('button', { class: 'row', onclick: () => openLayout(s, null, kind) }, pic('tarot', 30), h('div', {}, h('b', {}, s.name), h('small', {}, `${plural(s.pos.length, 'card')}${why ? '. ' + why : s.hint ? '. ' + s.hint : ''}`))), mine = Store.live('layouts');
+    fill(box, h('div', { class: 'group' }, 'My spreads'), mine.length ? mine.map(s => row(s)) : h('p', { class: 'pad', style: 'color:var(--dim)' }, 'None yet. Make one, or copy a ready-made spread and change it.'), h('div', { class: 'group' }, 'For now'), nowSpreads().map(([s, why]) => row(s, why)), SPREAD_GROUPS.map(g => [h('div', { class: 'group' }, g), SPREADS.filter(s => s.group === g).map(s => row(s))]));
   };
   draw();
   return Object.assign(h('div', { class: 'pane' }, h('div', { class: 'bar' }, h('button', { class: 'tool', onclick: async () => { const l = await makeLayout(); if (l) openLayout(l, null, kind); } }, pic('tarot', 22), 'Make a spread')), box), { redraw: draw });

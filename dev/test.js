@@ -85,6 +85,19 @@ const tests = {
     await page.click('.win:not(.off) .tool:has-text("New entry with it")'); assert.equal(await page.locator('.pulled').count(), 4); await page.click('text=Tap pictures'); for (const c of ['The Fool', 'The Magician', 'The Empress', 'Death']) await page.click(`.pick [aria-label="${c}"]`); await page.click('.btn:has-text("Add 4 cards")');
     await page.click('.win:not(.off) .tool:has-text("Read")'); await page.waitForTimeout(100); assert.equal(await page.locator('.win:not(.off) .board .on').count(), 4); await page.evaluate(() => { Store.destroy('layouts', Store.data.layouts[0]); }); await page.waitForTimeout(100); assert.equal(await page.locator('.win:not(.off) h1').textContent(), 'Crossroads'); assert.ok(await page.locator('h2:has-text("4. The way out: Death")').isVisible());
   },
+  async 'every spread is laid out without cards on top of each other'({ page }) {
+    const bad = await page.evaluate(() => { const out = [], ids = new Set(); for (const s of SPREADS) { if (ids.has(s.id)) out.push('twice ' + s.id); ids.add(s.id); if (!s.group || !s.name || !s.hint || s.pos.some(p => !p)) out.push('gap ' + s.id); if (!s.at) continue; if (s.at.length !== s.pos.length) out.push('count ' + s.id);
+      s.at.forEach((a, i) => { if (!(a[0] >= 0 && a[0] <= 4 && a[1] >= 0 && a[1] <= 3)) out.push('edge ' + s.id); s.at.slice(0, i).forEach(b => { if (!a[2] && !b[2] && Math.abs(a[0] - b[0]) < .88 && Math.abs(a[1] - b[1]) < .9) out.push('overlap ' + s.id + ' ' + i); }); }); }
+      for (const p of [...Object.keys(PHASES), ...FESTIVALS.filter(f => f.wheel === 'classic').map(f => f.id)]) if (SPREADS.filter(s => s.forPage === p).length !== 1) out.push('page ' + p); return out; });
+    assert.deepEqual(bad, []); console.log('     spreads: ' + await page.evaluate(() => SPREADS.length));
+  },
+  async 'festivals, the moon and the spread list offer the right spread'({ page }) {
+    await page.evaluate(() => openFestival(FESTIVALS.find(f => f.id === 'samhain'), 'do')); await page.click('.btn:text-is("Samhain spread")'); await page.click('[role=menuitem]:has-text("Oracle")'); assert.equal(await page.locator('.pulled').count(), 6); assert.equal(await page.locator('[aria-label="Name of place 2"]').inputValue(), 'Who speaks from beyond');
+    await page.evaluate(() => { WM.closeId(WM.active.id); openFestival(FESTIVALS.find(f => f.wheel === 'norse'), 'do'); }); assert.ok(await page.locator('.win:not(.off) .btn:text-is("Any festival")').isVisible());
+    await page.evaluate(() => openMoon()); assert.ok(await page.locator('.win:not(.off) .btn:has-text("spread")').isVisible());
+    await page.evaluate(() => openTarot('spreads')); assert.equal(await page.locator('.win:not(.off) .row').count(), await page.evaluate(() => SPREADS.length + 2));
+    await page.click('.win:not(.off) .row:has-text("The whole wheel")'); assert.equal(await page.locator('.win:not(.off) .board .on').count(), 9); await page.screenshot({ path: '/tmp/p/s-wheel.png' });
+  },
   async 'sigils generate, save, draw over and copy out'({ page }) {
     await page.evaluate(() => openSigils()); await page.fill('[aria-label="Your intention"]', 'I am safe and protected'); assert.equal(await page.locator('.letters .keep').count(), 9);
     for (const m of ['wheel', 'square', 'rune', 'fuse']) { await page.selectOption('[aria-label=Method]', m); assert.ok((await page.locator('.sigbox path').last().getAttribute('d')).length > 50, m); }

@@ -141,11 +141,11 @@ function openHelp() {
     T('My Supplies', 'Tick what you own. Grimore then shows which spells you can do now, which work with a substitute, and what is worth getting next.'),
     T('Reminders and widget', 'Turn on notifications for moons and festivals in Control Panel. The home screen widget is there too.'),
     T('Wheel of the Year', 'Spin the wheel and tap a festival. Each one has its history, traditions, spells, a to-do list and your own notes, kept year by year.'),
-    T('Tarot and Oracle', 'Pull cards from your own deck, then log them by tapping pictures, typing names or taking a photo. Under My decks, add each deck you use and write what its cards mean. Under Spreads, make your own layouts. Patterns shows which cards keep coming up.'),
+    T('Tarot and Oracle', 'Pull cards from your own deck, then log them by tapping pictures, typing names or taking a photo. Under My decks, add each deck you use and write what its cards mean. Under Spreads, find one for a question, a moon phase or a festival, or make your own. Patterns shows which cards keep coming up.'),
     T('S Pen', 'Press harder for a thicker line, and hold the pen\'s button to erase. Once Grimore sees the pen, it ignores your hand on drawing pages. You can switch that off on the page.'),
     T('Learning sigils', 'Sigil School explains how sigils work and lets you trace runes, planets and symbols for a score. The Sigil Generator shows each step it takes, and "Draw over it" puts the result under your own pen.'),
     T('Privacy', 'Grimore has no internet permission, so it cannot send your writing anywhere. Turn on the weekly backup in Control Panel, so that losing the phone does not lose your grimoire.'),
-    T('About', 'Version 1.4. Tarot pictures are the original 1909 Rider-Waite-Smith deck by Pamela Colman Smith, scanned by Holly Voley, via Taro\'s Tarot. The interface font is Wine Tahoma, used under the LGPL. Crystal photos are from the Smithsonian National Museum of Natural History, and plant photos are by contributors to iNaturalist. Other pictures, wallpapers and sounds were made for this app.'),
+    T('About', 'Version 1.5. Tarot pictures are the original 1909 Rider-Waite-Smith deck by Pamela Colman Smith, scanned by Holly Voley, via Taro\'s Tarot. The interface font is Wine Tahoma, used under the LGPL. Crystal photos are from the Smithsonian National Museum of Natural History, and plant photos are by contributors to iNaturalist. Other pictures, wallpapers and sounds were made for this app.'),
     h('button', { class: 'btn', style: 'margin:.6rem 0', onclick: openCredits }, 'Photo credits')) });
 }
 function openCredits() {

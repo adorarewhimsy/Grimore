@@ -236,7 +236,7 @@ function ask(title, label, value = '') {
 }
 
 // ---- Form pieces ----
-const combo = (options, value, onchange, label) => h('span', { class: 'sel' }, h('select', { 'aria-label': label, onchange: e => onchange(e.target.value) }, options.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; const el = h('option', { value: v }, t); el.selected = v === value; return el; })));
+const combo = (options, value, onchange, label) => h('span', { class: 'sel' }, h('select', { 'aria-label': label, onchange: e => onchange(e.target.value) }, options.map(function one(o) { if (o.group) return h('optgroup', { label: o.group }, o.items.map(one)); const [v, t] = Array.isArray(o) ? o : [o, o]; const el = h('option', { value: v }, t); el.selected = v === value; return el; })));
 const check = (label, value, onchange) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!value, onchange: e => onchange(e.target.checked) }), h('span', {}, label));
 function growing(props) {
   const t = h('textarea', { rows: 2, ...props }), fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };

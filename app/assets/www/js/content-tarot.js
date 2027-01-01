@@ -90,3 +90,54 @@ const SPREADS = [
   { id: 'shoe', name: 'Horseshoe', hint: 'Seven cards for a fuller picture.', pos: ['Past', 'Present', 'Hidden influences', 'Obstacles', 'People around you', 'Advice', 'Likely outcome'], at: [[0, 2], [0, 1], [.5, 0], [1.5, 0], [2.5, 0], [3, 1], [3, 2]] },
   { id: 'celtic', name: 'Celtic Cross', hint: 'The classic ten-card reading.', pos: ['The heart of it', 'What crosses you', 'Foundation', 'Recent past', 'What crowns you', 'Near future', 'You', 'Your surroundings', 'Hopes and fears', 'Outcome'], at: [[1, 1.5], [1, 1.5, 1], [1, 2.5], [0, 1.5], [1, .5], [2, 1.5], [3.2, 3], [3.2, 2], [3.2, 1], [3.2, 0]] },
 ];
+/**
+ * More spreads, as: id | name | what it is for | places, split by ; | where each card lies, as column,row (a third number turns it sideways)
+ * The id is saved with diary entries, so never change one. A phase or festival after the group name links the spread to that page.
+ */
+const MORE_SPREADS = {
+  Everyday: `
+yesno|Yes, no, or wait|A quick look at a plain question. Upright leans yes and reversed leans no.|Leans towards;What speaks against it;What to do next|0,0 1,0 2,0
+morning|Morning and evening|Pull the first two when you wake and the last two before bed.|What today brings;How to meet it;What today taught me;What to leave behind|0,0 1,0 0,1 1,1
+week|The week ahead|One card for each day, with the theme of the week in the middle.|Theme of the week;Monday;Tuesday;Wednesday;Thursday;Friday;Saturday;Sunday|1.5,1 0,0 1,0 2,0 3,0 .5,2 1.5,2 2.5,2
+choice|Two roads|For choosing between two things.|Where I stand;The first road;Where the first road leads;The second road;Where the second road leads;What I am not seeing|1,2 0,1 0,0 2,1 2,0 1,.5
+elements|Four elements|Checks the balance in your life.|Earth: body, home and money;Air: thoughts and words;Fire: will and passion;Water: feelings;Spirit: what joins them|0,1 1,0 2,1 1,2 1,1
+star|Five-pointed star|One card on each point of the pentagram, and one in the middle.|Spirit;Water;Fire;Earth;Air;The heart of it|2,0 3.6,1 3,2.6 1,2.6 .4,1 2,1.4`,
+  'Love, work and healing': `
+bond|Between two people|For love, friendship or family.|Me;You;What joins us;What stands between us;What we both need;Where this is going|0,1 2,1 1,1 1,0 1,2 3,1
+newlove|Open to love|For when you are ready to meet someone.|What I bring;What I am still carrying;What to let go;What I truly need;What to watch for|0,1 1,1 2,1 .5,0 1.5,0
+work|Work and money|For jobs, projects and bills.|Where things stand;My strength here;What holds me back;A chance to take;What to be careful with;Where it can lead|0,1 1,1 2,1 .5,0 1.5,0 3,.5
+healing|Gentle healing|For a hard time. Go slowly.|The wound;What it needs;What helps me heal;What to forgive;What is growing back|1,2 0,1 2,1 1,1 1,0
+shadow|Shadow work|For looking at what you keep hidden.|The mask I wear;What it hides;Where it began;How it shows itself;The gift inside it;How to welcome it|1,0 1,1 0,2 2,2 1,2 1,3`,
+  'Magic and spirit': `
+spell|Before a spell|Ask before you cast.|Is now the time;My true reason;What to add;What to be careful of;What the spell may bring|0,1 1,1 2,1 3,1 1.5,0
+deity|A message from a deity|For listening to a god, goddess, saint, angel or guide.|Who is near;What they want me to know;What they ask of me;What they offer;How to honor them|1,0 0,1 1,1 2,1 1,2
+ancestor|Ancestors|For speaking with those who came before.|Who is speaking;The gift I carry from them;The burden I carry from them;What to heal;Their advice|1,0 0,1 2,1 1,1 1,2
+dream|Understanding a dream|Do it while the dream is fresh.|What the dream is about;The feeling beneath it;What it warns of;What it asks me to do|0,0 1,0 0,1 1,1
+deck|Meeting a new deck|An interview with a deck you have just brought home.|Who are you;What are your strengths;What are your limits;What will you teach me;How do we work together|0,0 1,0 2,0 .5,1 1.5,1`,
+  'Moon phases': `
+mcres|Waxing crescent spread|New Moon is behind you. Take the first step.|The seed I planted;The first step;What makes me doubt;Who or what helps|0,1 1,1 2,1 1,0|Waxing Crescent
+mfirst|First quarter spread|For the push that comes halfway to full.|What I am building;What is in the way;What to decide;Where my strength is;The next move|0,1 1,1 2,1 .5,0 1.5,0|First Quarter
+mgibb|Waxing gibbous spread|For fixing the small things before the full moon.|What is nearly ready;What to adjust;What to be patient with;What to trust|0,0 1,0 2,0 3,0|Waxing Gibbous
+mfull|Full moon spread|For seeing clearly and giving thanks.|What is now in full light;What I have gained;What I feel most;What to be thankful for;What to release;How to release it|1.5,1 .5,0 2.5,0 0,1 3,1 1.5,2|Full Moon
+mdiss|Waning gibbous spread|For taking in what the full moon showed you.|What I learned;What to share;What to stop giving energy to;Where to rest|0,0 1,0 2,0 3,0|Waning Gibbous
+mlast|Last quarter spread|For letting go and forgiving.|What no longer fits;Why I keep it;What to forgive;How to cut the cord;What the space is for|0,0 1,0 2,0 .5,1 1.5,1|Last Quarter
+mdark|Dark moon spread|For the waning crescent, when the moon is almost gone. Rest and listen.|What is ending;What hides in the dark;What my soul needs;What waits for the new moon|1,0 0,1 2,1 1,2|Waning Crescent
+mcycle|The whole moon|One card for each phase of the month ahead.|New Moon: begin;Waxing Crescent: step;First Quarter: push;Waxing Gibbous: refine;Full Moon: see;Waning Gibbous: share;Last Quarter: release;Waning Crescent: rest|2,0 3.3,.3 4,1.5 3.3,2.7 2,3 .7,2.7 0,1.5 .7,.3
+mblue|Blue moon spread|For the rare second full moon in a month, or any eclipse.|The rare chance;What must change;What fate asks;What I may wish for|1,0 0,1 2,1 1,1`,
+  'Wheel of the Year': `
+wyear|The whole wheel|One card for each festival, with the year's lesson in the middle. Good at Samhain, Yule or your birthday.|The lesson of the year;Yule: rebirth;Imbolc: first light;Ostara: balance and growth;Beltane: passion;Litha: power;Lughnasadh: first harvest;Mabon: thanks;Samhain: endings|2,1.5 2,0 3.4,.3 4,1.5 3.4,2.7 2,3 .6,2.7 0,1.5 .6,.3
+wmonths|Twelve months|One card for each month, starting with this one.|Month 1;Month 2;Month 3;Month 4;Month 5;Month 6;Month 7;Month 8;Month 9;Month 10;Month 11;Month 12|.5,0 1.5,0 2.5,0 3.5,0 4,1 4,2 3.5,3 2.5,3 1.5,3 .5,3 0,2 0,1
+wany|Any festival|Fits every festival on the four wheels.|What the season brings;What to honor;What to let go;What to celebrate;What to carry to the next festival|1,1 1,0 0,1 2,1 1,2
+wyule|Yule spread|For the longest night and the returning sun.|What the long night taught me;What to leave in the dark;The spark I keep;What is reborn;A gift to give;A gift to receive|1,2 0,1 1,1 1,0 2,1 2,2|yule
+wimbolc|Imbolc spread|For first light, cleansing and Brigid's flame.|What is stirring;What to clean away;What to inspire;What needs tending;The promise of spring|1,2 0,1 2,1 1,1 1,0|imbolc
+wostara|Ostara spread|For equal day and night, and new growth.|What is in balance;What is out of balance;The seed to plant;What feeds it;What hatches|0,1 2,1 1,1 1,2 1,0|ostara
+wbeltane|Beltane spread|For fire, love and joy.|What sets me alight;What I desire;What holds me back from joy;What wants to join together;What will bloom;How to celebrate|1,2 0,1 2,1 1,1 1,0 2,0|beltane
+wlitha|Litha spread|For the longest day.|My sun at its height;What shines on me;What casts a shadow;What to enjoy now;What to store for darker days|1,1 1,0 2,1 0,1 1,2|litha
+wlugh|Lughnasadh spread|For the first harvest and the work of your hands.|What I have sown;The first fruits;What it cost me;A skill to sharpen;What to share|0,1 1,1 2,1 .5,0 1.5,0|lughnasadh
+wmabon|Mabon spread|For the second harvest, balance and thanks.|What I have gathered;What I am thankful for;What to give away;What to balance;What to prepare for winter|0,1 2,1 1,1 1,0 1,2|mabon
+wsamhain|Samhain spread|For the thin veil, the ancestors and the witch's new year.|What has died this year;Who speaks from beyond;Their message;What I still grieve;What to release into the fire;What the new year holds|1,2 0,1 1,1 2,1 .5,0 1.5,0|samhain`,
+};
+for (const s of SPREADS) s.group = s.id === 'moon' ? 'Moon phases' : 'Classic';
+Object.assign(SPREADS.find(s => s.id === 'moon'), { forPage: 'New Moon' });
+for (const [group, text] of Object.entries(MORE_SPREADS)) for (const l of text.trim().split('\n')) { const [id, name, hint, pos, at, forPage] = l.split('|'); SPREADS.push({ id, name, hint, group, forPage, pos: pos.split(';'), at: at.split(' ').map(a => a.split(',').map(Number)) }); }
+const SPREAD_GROUPS = ['Classic', ...Object.keys(MORE_SPREADS)];

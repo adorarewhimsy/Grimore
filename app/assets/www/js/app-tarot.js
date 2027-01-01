@@ -5,7 +5,10 @@ const kindOf = r => r.kind || 'tarot'; // readings saved before version 1.4 are 
 const readingsOf = kind => Store.live('readings').filter(r => kindOf(r) === kind).sort((a, b) => readingWhen(b) - readingWhen(a));
 const readingWhen = r => r.when || r.created;
 const readingCards = r => r.cards.filter(c => c.id);
-const allSpreads = () => [...SPREADS, ...Store.live('layouts')];
+/** The spread list for a menu, in groups, with the person's own first. */
+function spreadChoices() { const o = s => [s.id, `${s.name} (${s.pos.length})`], mine = Store.live('layouts'); return [mine.length && { group: 'My spreads', items: mine.map(o) }, ...SPREAD_GROUPS.map(g => ({ group: g, items: SPREADS.filter(s => s.group === g).map(o) }))].filter(Boolean); }
+/** A button that starts an entry with the spread made for a moon phase or festival. */
+const spreadButton = (page, when) => { const s = SPREADS.find(x => x.forPage === page) || SPREADS.find(x => x.id === 'wany'); return h('button', { class: 'btn', onclick: e => menu(Object.entries(KINDS).map(([k, [name, ic]]) => ({ icon: ic, label: name + ' cards', do: () => { const r = newReading(k); if (when) r.when = when; applySpread(r, s.id); openReading(r, true); } })), ...under(e)) }, s.name); };
 const spreadOf = r => r.spread ? SPREADS.find(s => s.id === r.spread) || Store.get('layouts', r.spread) || { name: r.spreadName || 'My spread', pos: [] } : null;
 const placeOf = (r, i) => r.cards[i].pos || (spreadOf(r) && spreadOf(r).pos[i]) || `Card ${i + 1}`;
 const deckOf = r => r.deckId ? Store.get('decks', r.deckId) : null;
@@ -161,7 +164,7 @@ function readingForm(r, changed, redraw) {
     h('div', { class: 'cols' }, h('label', { class: 'f' }, h('b', {}, 'Date and time'), h('input', { type: 'datetime-local', value: localStamp(readingWhen(r)), onchange: e => { const t = +new Date(e.target.value); if (t) { r.when = t; changed(); drawMoon(); } } })),
       h('label', { class: 'f' }, h('b', {}, 'Mood'), combo(MOODS, r.mood || '', v => { r.mood = v; changed(); }, 'Mood')),
       h('label', { class: 'f' }, h('b', {}, 'Deck'), combo([['', r.deck && !deck ? r.deck : 'No deck chosen'], ...decks.map(d => [d.id, d.name]), deck && deck.deleted && [deck.id, deck.name], ['+', 'Add a deck…']].filter(Boolean), r.deckId || '', async v => { if (v !== '+') { setDeck(Store.get('decks', v)); return; } const d = await makeDeck(kind); if (d) setDeck(d); else redraw(); }, 'Deck')),
-      h('label', { class: 'f' }, h('b', {}, 'Spread'), combo([['', 'No set spread'], ...allSpreads().map(x => [x.id, `${x.name} (${x.pos.length})`]), ['+', 'Make my own…']], r.spread || '', async v => { if (v !== '+') { applySpread(r, v); changed(); redraw(); return; } const l = await makeLayout(); if (l) { applySpread(r, l.id); changed(); openLayout(l, () => { applySpread(r, l.id); changed(); redraw(); }); } redraw(); }, 'Spread'))), moon,
+      h('label', { class: 'f' }, h('b', {}, 'Spread'), combo([['', 'No set spread'], ...spreadChoices(), ['+', 'Make my own…']], r.spread || '', async v => { if (v !== '+') { applySpread(r, v); changed(); redraw(); return; } const l = await makeLayout(); if (l) { applySpread(r, l.id); changed(); openLayout(l, () => { applySpread(r, l.id); changed(); redraw(); }); } redraw(); }, 'Spread'))), moon,
     h('fieldset', {}, h('legend', {}, 'Cards I pulled'), r.cards.map((c, i) => {
       const x = c.id && cardInfo(c, deck), m = c.id && meanings(c, deck), side = c.rev ? 'rev' : 'up';
       const mine = c.id && (deck || x.base) && h('label', { class: 'f' }, h('b', {}, `My meaning${deck ? ' in ' + deck.name : ''}${deck && c.rev ? ', reversed' : ''}`), growing({ rows: 2, value: (deck ? m.mine : m.general) || '', placeholder: 'Kept with the card, so you see it each time you pull it', oninput: e => { if (deck) { ownCard(deck, c)[side] = e.target.value; saveDeck(deck); } else noteOn(c.id, e.target.value); } }));

@@ -15,7 +15,8 @@ function nowTab() {
     h('div', { class: 'moonhero' }, h('div', { html: Moon.svg(m.angle, 128, s.south, true) }), h('div', {}, h('h1', {}, d.name), h('p', { style: 'margin-top:.3rem' }, `${Math.round(m.lit * 100)}% lit`), h('p', {}, `${sign[1]}\uFE0E Moon in ${sign[0]}`), d.exact && h('p', { style: 'color:var(--hi)' }, `Exact at ${fmtTime(d.exact.at)}`))),
     h('div', { class: 'pad' }, phaseBlock(d.name), h('h2', {}, `Moon in ${sign[0]}`), h('div', { class: 'text' }, sign[2]),
       h('h2', {}, 'Coming up'), h('table', { class: 'list' }, Moon.upcoming(now, 4).map(p => h('tr', {}, h('td', { style: 'width:2.6rem', html: Moon.svg({ 'New Moon': 0, 'First Quarter': 90, 'Full Moon': 180, 'Last Quarter': 270 }[p.name], 26, s.south) }), h('td', {}, p.name, h('br'), h('small', { style: 'color:var(--dim)' }, inDays(p.at))), h('td', {}, fmtDate(p.at, { weekday: 'short', day: 'numeric', month: 'short' }), h('br'), fmtTime(p.at))))),
-      h('div', { class: 'btns', style: 'margin-top:1rem' }, h('button', { class: 'btn main', onclick: () => openEntry('journal', newEntry('journal', { title: `${d.name} in ${sign[0]}` }), true) }, 'Write about tonight'), h('button', { class: 'btn', onclick: () => openWheel() }, 'Wheel of the Year'))));
+      h('div', { class: 'btns', style: 'margin-top:1rem' }, h('button', { class: 'btn main', onclick: () => openEntry('journal', newEntry('journal', { title: `${d.name} in ${sign[0]}` }), true) }, 'Write about tonight'), h('button', { class: 'btn', onclick: () => openWheel() }, 'Wheel of the Year')),
+      h('h2', {}, 'Cards for tonight'), h('div', { class: 'text', style: 'margin-bottom:.6rem' }, 'A spread made for this phase.'), spreadButton(d.name)));
 }
 let calAt = null, calSel = null;
 function calTab() {
@@ -41,5 +42,5 @@ function calTab() {
   return root;
 }
 function guideTab() {
-  return h('div', { class: 'scroll page pad' }, Object.entries(PHASES).map(([n, [k, d, good]], i) => h('div', { style: 'display:flex;gap:.9rem;margin-bottom:1.2rem' }, h('div', { html: Moon.svg(i * 45, 56, Store.settings.south, true) }), h('div', {}, h('b', { style: 'font-size:1.1rem' }, n), h('div', { style: 'color:var(--hi)' }, k), h('div', { class: 'text' }, d), h('div', { style: 'color:var(--dim);margin-top:.2rem' }, 'Good for: ' + good)))));
+  return h('div', { class: 'scroll page pad' }, Object.entries(PHASES).map(([n, [k, d, good]], i) => h('div', { style: 'display:flex;gap:.9rem;margin-bottom:1.2rem' }, h('div', { html: Moon.svg(i * 45, 56, Store.settings.south, true) }), h('div', {}, h('b', { style: 'font-size:1.1rem' }, n), h('div', { style: 'color:var(--hi)' }, k), h('div', { class: 'text' }, d), h('div', { style: 'color:var(--dim);margin-top:.2rem' }, 'Good for: ' + good), h('div', { style: 'margin-top:.5rem' }, spreadButton(n))))));
 }

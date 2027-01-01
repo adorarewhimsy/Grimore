@@ -145,6 +145,7 @@ function openFestival(f, tab) {
     };
     const customs = () => h('div', { class: 'scroll page pad' }, Object.entries(DOING).map(([k, [label, ic]]) => h('div', { class: 'doing' }, pic(ic, 34), h('div', {}, h('b', {}, label), text(f[k])))),
       h('div', { class: 'doing two' }, pic('angel', 34), h('div', {}, h('b', {}, 'For two people'), text(f.two))),
+      T('Cards', h('div', { class: 'btns' }, spreadButton(f.id))),
       T('Spells', ...f.spells.map(spellNamed).filter(Boolean).map(s => { const st = shelfInUse() ? spellState(s).worst : -1; return h('button', { class: 'row', onclick: () => openEntry('spells', s) }, pic('spellbook', 30), h('div', {}, h('b', {}, nameOf('spells', s)), h('small', {}, s.purpose)), st >= 0 && h('span', { class: 'side ' + ['have', 'swap', 'miss'][st] }, ['ready', 'substitute', 'missing'][st])); })));
     const notes = () => {
       const all = festNotes(f), own = festOwn(f), years = [...new Set([o.year, ...all.map(j => j.year)])].sort((a, b) => b - a);
