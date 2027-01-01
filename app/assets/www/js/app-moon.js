@@ -1,0 +1,49 @@
+// Moon phases, a calendar, and the wheel of the year.
+function openMoon() {
+  WM.open({ id: 'moon', title: 'Moon Phases', icon: 'moon', w: 44, h: 46, build: win => {
+    const t = tabs([['now', 'Tonight', nowTab], ['cal', 'Calendar', calTab], ['guide', 'Phases', guideTab], ['year', 'Year wheel', yearTab]]);
+    const f = () => { if (t.current !== 'guide') { const s = t.querySelector('.scroll'), y = s ? s.scrollTop : 0; t.show(t.current); t.querySelector('.scroll').scrollTop = y; } };
+    Store.listeners.add(f); win.cleanups.push(() => Store.listeners.delete(f));
+    return t;
+  } });
+}
+function phaseBlock(name) { const [k, d, good] = PHASES[name]; return [h('h2', {}, k), h('div', { class: 'text' }, d), h('h2', {}, 'Good for'), h('div', { class: 'text' }, good)]; }
+function inDays(t) { const a = new Date(), b = new Date(t); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const n = Math.round((b - a) / 864e5); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; }
+function nowTab() {
+  const s = Store.settings, now = Date.now(), m = Moon.at(now), d = Moon.day(now), sign = SIGNS[m.sign];
+  return h('div', { class: 'scroll page' },
+    h('div', { class: 'moonhero' }, h('div', { html: Moon.svg(m.angle, 128, s.south, true) }), h('div', {}, h('h1', {}, d.name), h('p', { style: 'margin-top:.3rem' }, `${Math.round(m.lit * 100)}% lit`), h('p', {}, `${sign[1]}\uFE0E Moon in ${sign[0]}`), d.exact && h('p', { style: 'color:var(--hi)' }, `Exact at ${fmtTime(d.exact.at)}`))),
+    h('div', { class: 'pad' }, phaseBlock(d.name), h('h2', {}, `Moon in ${sign[0]}`), h('div', { class: 'text' }, sign[2]),
+      h('h2', {}, 'Coming up'), h('table', { class: 'list' }, Moon.upcoming(now, 4).map(p => h('tr', {}, h('td', { style: 'width:2.6rem', html: Moon.svg({ 'New Moon': 0, 'First Quarter': 90, 'Full Moon': 180, 'Last Quarter': 270 }[p.name], 26, s.south) }), h('td', {}, p.name, h('br'), h('small', { style: 'color:var(--dim)' }, inDays(p.at))), h('td', {}, fmtDate(p.at, { weekday: 'short', day: 'numeric', month: 'short' }), h('br'), fmtTime(p.at))))),
+      h('div', { class: 'btns', style: 'margin-top:1rem' }, h('button', { class: 'btn main', onclick: () => openEntry('journal', newEntry('journal', { title: `${d.name} in ${sign[0]}` }), true) }, 'Write about tonight'))));
+}
+let calAt = null, calSel = null;
+function calTab() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (!calAt) { calAt = new Date(today.getFullYear(), today.getMonth(), 1); calSel = +today; }
+  const root = h('div', { class: 'scroll pad page' });
+  const draw = () => {
+    const y = calAt.getFullYear(), mo = calAt.getMonth(), lead = calAt.getDay(), count = new Date(y, mo + 1, 0).getDate();
+    const entries = Store.live('journal'), on = t => entries.filter(e => new Date(e.when).toDateString() === new Date(t).toDateString());
+    const step = n => () => { calAt = new Date(y, mo + n, 1); calSel = +calAt; draw(); };
+    const days = Array.from({ length: count }, (_, i) => { const t = +new Date(y, mo, i + 1), d = Moon.day(t); return h('button', { class: [t === +today && 'today', t === calSel && 'sel', on(t).length && 'has'].filter(Boolean).join(' '), 'aria-label': `${fmtDate(t)}, ${d.name}`, onclick: () => { calSel = t; draw(); } }, String(i + 1), h('span', { style: 'display:flex', html: Moon.svg(d.exact ? { 'New Moon': 0, 'First Quarter': 90, 'Full Moon': 180, 'Last Quarter': 270 }[d.name] : d.angle, 24, Store.settings.south) })); });
+    const d = Moon.day(calSel), fest = [y - 1, y, y + 1].flatMap(n => Moon.sabbats(n, Store.settings.south)).find(f => new Date(f.at).toDateString() === new Date(calSel).toDateString());
+    fill(root, 
+      h('div', { class: 'calhead' }, h('button', { class: 'btn', 'aria-label': 'Previous month', onclick: step(-1) }, '◂'), h('b', { style: 'font-size:1.15rem' }, fmtDate(calAt, { month: 'long', year: 'numeric' })), h('button', { class: 'btn', 'aria-label': 'Next month', onclick: step(1) }, '▸')),
+      h('div', { class: 'cal' }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => h('i', {}, x)), Array.from({ length: lead }, () => h('span')), days),
+      h('h2', {}, fmtDate(calSel)), h('div', { class: 'text' }, `${d.name}${d.exact ? ', exact at ' + fmtTime(d.exact.at) : ''}. ${Math.round(d.lit * 100)}% lit, in ${SIGNS[d.sign][0]}.`),
+      fest && h('div', { class: 'text', style: 'color:#ffd766' }, `${fest.name}: ${SABBATS[fest.name][0]}.`),
+      on(calSel).map(e => h('button', { class: 'row', onclick: () => openEntry('journal', e) }, pic('journal', 26), h('div', {}, h('b', {}, nameOf('journal', e))))),
+      h('div', { class: 'btns', style: 'margin-top:.8rem' }, h('button', { class: 'btn', onclick: () => { const w = new Date(calSel), n = new Date(); w.setHours(n.getHours(), n.getMinutes()); openEntry('journal', newEntry('journal', { when: +w }), true); } }, 'Write for this day')));
+  };
+  draw();
+  return root;
+}
+function guideTab() {
+  return h('div', { class: 'scroll page pad' }, Object.entries(PHASES).map(([n, [k, d, good]], i) => h('div', { style: 'display:flex;gap:.9rem;margin-bottom:1.2rem' }, h('div', { html: Moon.svg(i * 45, 56, Store.settings.south, true) }), h('div', {}, h('b', { style: 'font-size:1.1rem' }, n), h('div', { style: 'color:var(--hi)' }, k), h('div', { class: 'text' }, d), h('div', { style: 'color:var(--dim);margin-top:.2rem' }, 'Good for: ' + good)))));
+}
+function yearTab() {
+  const now = Date.now(), y = new Date().getFullYear(), from = new Date().setHours(0, 0, 0, 0);
+  const next = [y, y + 1].flatMap(n => Moon.sabbats(n, Store.settings.south)).filter(s => s.at >= from).slice(0, 8);
+  return h('div', { class: 'scroll page pad' }, h('p', { style: 'color:var(--dim);margin-bottom:1rem' }, `Dates are for the ${Store.settings.south ? 'southern' : 'northern'} hemisphere. You can change that in Control Panel.`), next.map(s => { const [what, how, things] = SABBATS[s.name]; return h('div', { style: 'margin-bottom:1.3rem' }, h('div', { style: 'display:flex;justify-content:space-between;gap:1rem' }, h('b', { style: 'font-size:1.15rem' }, s.name), h('span', { style: 'color:var(--hi);text-align:right' }, `${fmtDate(s.at, { day: 'numeric', month: 'short', year: 'numeric' })}, ${inDays(s.at)}`)), h('div', { class: 'text' }, what + '. ' + how), h('div', { style: 'color:var(--dim)' }, things + (s.solar ? `. Exact at ${fmtTime(s.at)}.` : '.'))); }));
+}

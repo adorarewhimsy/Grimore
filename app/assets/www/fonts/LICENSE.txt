@@ -1,0 +1,4 @@
+tahoma.ttf and tahomabd.ttf are the Tahoma replacement fonts from the Wine project, unmodified.
+Source: https://github.com/wine-mirror/wine/tree/master/fonts
+License: GNU Lesser General Public License, version 2.1 or later
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html

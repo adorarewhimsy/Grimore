@@ -1,0 +1,193 @@
+// Entries that come written. They are copied into the user's own book on first run, so all can be edited or deleted.
+const SPELL_CATS = ['Protection', 'Cleansing', 'Love', 'Luck & Money', 'Healing', 'Divination', 'Dreams', 'Banishing', 'Moon', 'Everyday', 'Other'];
+const INGR_KINDS = ['Herb', 'Crystal', 'Candle', 'Resin & Oil', 'Kitchen', 'Other'];
+
+const SEED_SPELLS = [
+['Salt Threshold Ward', 'Protection', 'Keeps unwanted energy from crossing your door.', 'Any, strongest on a waning moon', 'Salt\nRosemary, dried\nBlack pepper\nSmall bowl',
+ 'Mix three pinches of salt with one of rosemary and one of pepper, stirring counterclockwise.\nHold your hands over the bowl and picture a line of light forming.\nSprinkle a thin line along the inside of your doorstep while you say the words.\nSweep it up after a full day and throw it away outside your home.\nRepeat monthly, or after a difficult visitor.',
+ 'Salt and stone, guard this home.\nWhat means me harm shall turn and roam.', 'Salt harms plants, so keep the line indoors. It can also make pets ill, so use a closed jar by the door if you have them.'],
+['Witch Jar for Protection', 'Protection', 'A long-lasting ward to hide in your home.', 'Waning or dark moon', 'Small glass jar with lid\nSalt\nRosemary\nBay leaf\nBlack tourmaline\nRusty nails or pins\nBlack candle',
+ 'Clean the jar and let it dry fully.\nLayer the salt, rosemary and bay leaf, naming what each one guards you from.\nAdd the nails to catch harm and the stone to ground it.\nClose the lid and seal it with drips of wax from the black candle.\nShake it once, say the words and hide it near your front door.',
+ 'Sealed by wax and watched by flame,\nno ill may enter in my name.', 'If you ever want to end the spell, open the jar, thank it and throw the contents away.'],
+['Mirror Ward', 'Protection', 'Sends negativity back where it came from.', 'Full moon', 'Small mirror\nWater\nSalt\nSoft cloth',
+ 'Dissolve a pinch of salt in a little water.\nWipe the mirror clockwise with the cloth, then dry it well.\nHold it facing away from you and say the words.\nPlace it in a window facing the street.',
+ 'Glass so bright, reflect from me\nall that is not good for me.', 'Keep the mirror out of direct sun, which can focus light and start a fire.'],
+['Cleansing with Smoke', 'Cleansing', 'Clears stale or heavy energy from a room.', 'Waning moon, or any time it feels needed', 'Rosemary or garden sage bundle\nFireproof dish\nMatches',
+ 'Open a window so there is a way out.\nLight the bundle, let it catch, then gently blow out the flame.\nWalk counterclockwise around the room, wafting smoke into the corners.\nSay the words at each doorway.\nPress the bundle out in the dish until it is fully cold.',
+ 'Smoke of leaf and breath of air,\nclear this space and leave it fair.', 'Keep pets, especially birds, out of the room. White sage is overharvested and sacred to several Native American peoples, so rosemary or garden sage is a kind alternative.'],
+['Sound Cleansing', 'Cleansing', 'A smokeless way to refresh a space.', 'Any', 'Bell, chime, singing bowl, or your own hands',
+ 'Stand in the center of the room and breathe slowly three times.\nRing or clap in each corner, from low to high.\nListen for the sound to change from dull to clear.\nFinish at the door with one last ring.',
+ 'Ring and rise, old weight take flight.\nLeave this room in clearer light.', 'Good for shared homes, and for anyone who cannot be around smoke.'],
+['Salt Bath Reset', 'Cleansing', 'Washes off a hard day.', 'Waning moon', 'Epsom or sea salt, one cup\nLavender\nWhite candle',
+ 'Run a warm bath and stir in the salt.\nPut the lavender in a cloth bag so that it does not clog the drain.\nLight the candle somewhere safe and away from towels.\nSoak for up to twenty minutes, picturing the day dissolving.\nPull the plug and say the words as the water leaves.',
+ 'Down and away, the weight of today.', 'No bath? Stir salt into a bowl of warm water and soak your feet or hands.'],
+['Self-Love Mirror Spell', 'Love', 'Grows kindness toward yourself.', 'New to full moon', 'Rose quartz\nPink candle\nMirror\nRose petals',
+ 'Scatter the petals around the candle, well clear of the flame.\nLight it in front of the mirror and hold the rose quartz to your chest.\nLook yourself in the eye and name three things you value about yourself.\nSay the words three times.\nCarry the stone for seven days.',
+ 'I am worthy, I am whole.\nLove begins within my soul.', 'The best night is a Friday, the day of Venus.'],
+['Open the Way to Love', 'Love', 'Invites new love without aiming at any one person.', 'Waxing moon, on a Friday', 'Pink or red candle\nCinnamon\nRose petals\nPaper and pen',
+ 'Write the qualities you hope for in a partner, and the ones you offer.\nFold the paper toward you three times.\nPlace it beneath the candle holder and ring it with petals and a pinch of cinnamon.\nLight the candle and say the words.\nLet it burn down safely, then keep the paper under your bed.',
+ 'Heart that is right and right for me,\nfind your way, so may it be.', 'Name no one. Spells that push a specific person go against their free will.'],
+['Friendship Cord', 'Love', 'Strengthens a bond between friends.', 'Waxing moon', 'Three lengths of ribbon or thread',
+ 'Choose a color for you, one for your friend and one for the friendship.\nKnot them together at the top.\nBraid them while you remember good moments together.\nTie off the end and say the words.\nGive it to your friend, or keep it somewhere safe.',
+ 'Three in one and one in three,\nsteady may this friendship be.', ''],
+['Green Candle Money Spell', 'Luck & Money', 'Draws steady income.', 'Waxing moon, on a Thursday', 'Green candle\nBay leaf\nCinnamon\nA coin\nPen',
+ 'Carve or write the amount you need on the candle.\nWrite a word for prosperity on the bay leaf.\nDust your palms with cinnamon, then rub them together and smell it.\nSet the coin in front of the candle and light it.\nSay the words and picture bills paid with ease.\nCarry the coin and the bay leaf in your wallet.',
+ 'Coin to coin and green to green,\nenough for me and room between.', 'Pair it with one practical step, such as sending an application.'],
+['Cinnamon Doorway Blow', 'Luck & Money', 'A first-of-the-month habit for abundance.', 'First day of the month', 'Ground cinnamon, half a teaspoon',
+ 'Stand outside your front door, facing in.\nPlace the cinnamon in your palm and say the words.\nBlow it gently through the doorway.\nLeave it for a day and then sweep it inward.',
+ 'As this cinnamon I blow,\nabundance here shall come and grow.', 'Close your eyes as you blow, and do not breathe it in.'],
+['Lucky Charm Bag', 'Luck & Money', 'A pocket charm for interviews, exams and games.', 'Waxing moon', 'Small green or gold pouch\nClover or chamomile\nCitrine or a coin\nBay leaf',
+ 'Write your goal on the bay leaf.\nPlace everything into the pouch one at a time, naming its purpose.\nBreathe into the bag to wake it and pull it shut.\nKeep it in a pocket and squeeze it when you need it.',
+ 'Luck I hold and luck I keep,\nrise for me from roots so deep.', 'Refresh it each full moon.'],
+['Healing Candle', 'Healing', 'Sends comfort to yourself or to someone who has agreed.', 'Waxing moon to support recovery, waning to ease pain', 'Blue or white candle\nLavender\nClear quartz',
+ 'Write the name of the person on paper and put it beneath the candle holder.\nSet the quartz on one side and the lavender on the other.\nLight the candle and picture soft blue light around them.\nSay the words, then sit quietly for a few minutes.\nSnuff the flame and repeat for three nights.',
+ 'Flame of blue, burn soft and slow.\nEase the ache and let it go.', 'Use this alongside medical care, never in place of it.'],
+['Calm Heart Tea', 'Healing', 'A small ritual for an anxious evening.', 'Any', 'Chamomile tea\nHoney\nYour favorite cup',
+ 'Boil the water and watch the steam rise.\nPour it over the tea and breathe in for four counts, then out for six.\nStir in the honey clockwise, naming one good thing with each turn.\nSay the words and drink slowly.',
+ 'Warm in hand and warm in heart,\nlet the worry come apart.', 'Skip chamomile if you are allergic to ragweed or daisies, or if you take blood thinners.'],
+['Dream Pillow', 'Dreams', 'Encourages restful and memorable dreams.', 'Full moon, on a Monday', 'Small cloth bag\nLavender\nMugwort, a pinch\nAmethyst',
+ 'Fill the bag with lavender and a pinch of mugwort.\nAdd the amethyst and tie it with three knots.\nHold it to your forehead and ask your question.\nPlace it beside your pillow with your journal close by.\nWrite down what you remember before you get up.',
+ 'Moon above and mind below,\nshow me what I need to know.', 'Do not use mugwort if you are pregnant or allergic to ragweed.'],
+['Nightmare Ward', 'Dreams', 'Guards your sleep.', 'Waning moon', 'Glass of water\nSalt\nBlack tourmaline or amethyst',
+ 'Stir a pinch of salt into the water.\nPlace the glass and the stone on your bedside table.\nSay the words before you turn out the light.\nPour the water down the drain in the morning. Do not drink it.',
+ 'Shadows, pass and come not near.\nOnly rest is welcome here.', ''],
+['Scrying in Dark Water', 'Divination', 'A beginner way to practice seeing.', 'Full or dark moon', 'Dark bowl\nWater\nOne candle',
+ 'Dim the lights and fill the bowl.\nPlace the candle behind you so the flame does not reflect.\nRelax your eyes and look through the surface, not at it.\nLet shapes, words and feelings come without judging them.\nAfter ten minutes, write it all down.',
+ 'Water still and water deep,\nshow the secrets that you keep.', 'Nothing happening is normal at first. Try it for short sessions.'],
+['Pendulum Yes and No', 'Divination', 'Learn how your pendulum talks to you.', 'Any', 'Pendulum, or a ring on a thread',
+ 'Rest your elbow on a table and hold the thread between two fingers.\nAsk it to show you yes, then no, then maybe. Note each movement.\nTest it with questions you already know the answers to.\nAsk your real question plainly.\nThank it and put it away.',
+ 'Swing and sway and answer true,\nplain and clear in all you do.', 'Do not use it for medical, legal or financial decisions.'],
+['Freezer Banishing', 'Banishing', 'Cools down gossip or a harmful situation.', 'Waning moon, on a Saturday', 'Paper and black pen\nWater\nSmall freezer bag',
+ 'Write down the behavior you want to stop, not a wish for harm.\nFold the paper away from you.\nPlace it in the bag, cover it with water and seal it.\nSay the words and put it at the back of the freezer.\nOnce it is settled, thaw it and throw it away.',
+ 'Frozen tongue and frozen deed,\nno more harm and no more heed.', ''],
+['Burn and Release', 'Banishing', 'Lets go of a habit, a memory or a fear.', 'Full or waning moon', 'Paper and pen\nFireproof bowl\nBlack or white candle\nWater nearby',
+ 'Write what you are ready to release.\nRead it aloud once.\nLight the paper from the candle and drop it in the bowl.\nSay the words as it burns.\nWhen the ashes are cold, give them to the wind or the earth.',
+ 'I thank you, I free you, I let you go.', 'Do this by an open window or outside, with water within reach.'],
+['Cord Cutting', 'Banishing', 'Ends an old emotional tie.', 'Waning moon', 'Two candles\nNatural cord or string\nFireproof tray',
+ 'Name one candle for yourself and one for the tie.\nWrap the cord loosely around the base of both and set them on the tray, a hand apart.\nLight both and watch the cord burn through.\nSay the words when it parts.\nThrow the remains away outside your home.',
+ 'What was bound is now undone.\nWe were two, and I am one.', 'Never leave this spell alone. The cord can flare up.'],
+['New Moon Intention', 'Moon', 'Plants a wish for the coming cycle.', 'New moon', 'Paper and pen\nWhite candle\nA seed or small stone',
+ 'Sit in the dark for a minute before you light the candle.\nWrite one intention as though it is already true.\nHold the seed or stone and breathe the intention into it.\nSay the words.\nPlant the seed, or put the stone where you will see it daily.\nRead your note again at the full moon.',
+ 'In the dark I plant this seed.\nGrow in light to what I need.', 'The New moon spread in the Tarot window goes well with this.'],
+['Full Moon Water', 'Moon', 'Water charged by moonlight, for cleansing and anointing.', 'Full moon', 'Clean jar with lid\nDrinking water\nMoonlight',
+ 'Fill the jar and close the lid.\nPlace it on a windowsill or outdoors under the moon.\nSay the words with your hands around the jar.\nBring it in before sunrise and label it with the date and the sign the moon is in.',
+ 'Silver light, fill water clear.\nHold the moon and keep it here.', 'Do not put stones in water you will drink. Many crystals are toxic or dissolve.'],
+['Charging Your Tools', 'Moon', 'Wakes up crystals, decks and charms.', 'Full moon', 'Your tools\nSoft cloth\nWindowsill',
+ 'Cleanse each tool with sound or smoke.\nLay them on the cloth in moonlight.\nTouch each one and name its purpose.\nSay the words and leave them overnight.',
+ 'By the light that turns the tide,\nlet your purpose wake inside.', 'Selenite dissolves and some stones fade, so keep them dry and out of the sun.'],
+['Morning Coffee Spell', 'Everyday', 'Magic you can do half asleep.', 'Any', 'Coffee or tea\nSpoon',
+ 'Decide on one word for the day.\nStir clockwise and say the word three times to bring it in.\nDraw a small sigil on the surface with the spoon.\nDrink it.',
+ 'Stir it in and drink it down.', 'Stir counterclockwise instead to send something away.'],
+['Shower Ritual', 'Everyday', 'Two minutes of cleansing.', 'Any', 'Your normal shower',
+ 'Stand beneath the water and take three slow breaths.\nImagine gray washing off your skin and down the drain.\nAs you turn the water off, picture clear light staying with you.',
+ 'Gray runs down and clear remains.', ''],
+['Travel Protection', 'Everyday', 'A charm before a trip.', 'Any, or a Wednesday', 'Black tourmaline or a key\nPinch of rosemary',
+ 'Hold the stone or key and picture your journey from door to door.\nDraw a pentacle in the air over it, or the Algiz rune.\nSay the words and keep it in your bag.',
+ 'Road be clear and road be kind.\nSafely there and home, I find.', ''],
+];
+
+// name | kind | element | planet | magical uses | how to use | care and safety
+const SEED_INGR = `
+Rosemary|Herb|Fire|Sun|Protection, cleansing, memory, love|Burn as a smoke cleanser, add to jars, or use in place of almost any herb.|Food amounts are fine. Avoid large amounts in pregnancy.
+Lavender|Herb|Air|Mercury|Sleep, peace, love, purification|Dream pillows, baths, sachets and calming tea.|The concentrated oil is toxic to cats and dogs.
+Mugwort|Herb|Earth|Moon|Dreams, divination, astral work|A pinch in a dream pillow, or burned before reading cards.|Avoid in pregnancy or with a ragweed allergy.
+Bay leaf|Herb|Fire|Sun|Wishes, success, protection, money|Write a wish on a leaf, then burn it or carry it.|Do not swallow whole leaves. Burn in a fireproof dish.
+Cinnamon|Herb|Fire|Sun|Money, passion, speed, success|Dust on candles, or blow through your doorway.|Irritates skin and lungs. Do not breathe in the powder.
+Chamomile|Herb|Water|Sun|Calm, luck, sleep, money|Tea, baths, or a hand wash before games of chance.|Avoid with a ragweed allergy or blood thinners.
+Garden sage|Herb|Air|Jupiter|Wisdom, cleansing, long life|Burn to cleanse, or cook with intention.|A good alternative to overharvested white sage.
+Thyme|Herb|Water|Venus|Courage, health, restful sleep|Carry for courage, or add to a bath.|Food amounts are fine.
+Basil|Herb|Fire|Mars|Money, love, protection|Keep a plant by the door, or a leaf in your wallet.|Food amounts are fine.
+Mint|Herb|Air|Mercury|Money, travel, focus, healing|A leaf in your wallet, or tea for a clear head.|The concentrated oil is not safe for small children or cats.
+Rose|Herb|Water|Venus|Love, beauty, healing the heart|Petals in baths, jars and around candles.|Use unsprayed petals on skin or in tea.
+Jasmine|Herb|Water|Moon|Love, prophetic dreams, moon work|Burn or place near the bed.|True jasmine is fine, but plants sold as false jasmine are poisonous.
+Yarrow|Herb|Water|Venus|Courage, divination, lasting love|Carry for courage, or hang over the bed.|Avoid in pregnancy. Toxic to pets.
+Vervain|Herb|Earth|Venus|Protection, blessing, inspiration|Sprinkle around your space, or add to ritual baths.|Avoid taking it in pregnancy.
+Dandelion|Herb|Air|Jupiter|Wishes, divination, messages|Blow the seeds for a wish, or roast the root for tea.|Pick it only from unsprayed ground.
+Clove|Herb|Fire|Jupiter|Stops gossip, protection, money|Stud an orange, or add to a jar.|The oil can burn skin. Toxic to pets.
+Patchouli|Herb|Earth|Saturn|Money, grounding, attraction|In money charms, or as incense.|The oil can irritate skin.
+Nettle|Herb|Fire|Mars|Protection, breaking hexes, courage|Dried in jars, or sprinkled at boundaries.|Fresh leaves sting. Wear gloves.
+Elderberry and elder flower|Herb|Water|Venus|Protection, blessing, the spirit world|Hang near a door. Ask the tree before you take any.|Raw berries, leaves and bark are poisonous. Cook the berries.
+Rue|Herb|Fire|Mars|Breaking hexes, the evil eye, clarity|Dried in a charm bag.|Blisters skin in the sun. Do not take it, and never in pregnancy.
+Wormwood|Herb|Fire|Mars|Spirit work, divination, protection|Burn a small amount with a window open.|Toxic if taken. Avoid in pregnancy.
+Clear quartz|Crystal|All|Sun|Amplifies any intention, clarity|Use in place of any stone, or to boost a spell.|Safe in water. Keep out of strong sun, as it can focus light.
+Amethyst|Crystal|Water|Jupiter|Intuition, peace, dreams, sobriety|Under a pillow or beside a tarot deck.|Fades in strong sun.
+Rose quartz|Crystal|Water|Venus|Self-love, friendship, gentle healing|Hold to the heart, or set by the mirror.|Fades in strong sun.
+Black tourmaline|Crystal|Earth|Saturn|Protection, grounding, absorbing negativity|By the front door or in a pocket.|Keep dry. Cleanse it often.
+Obsidian|Crystal|Fire|Saturn|Truth, shadow work, shielding|Scrying mirrors and deep meditation.|It is volcanic glass, so broken edges are razor sharp.
+Selenite|Crystal|Water|Moon|Cleansing, clarity, moon work|Rest other stones on it to refresh them.|Dissolves in water. Keep it dry.
+Moonstone|Crystal|Water|Moon|Intuition, cycles, new beginnings|Wear on full and new moons.|Scratches easily.
+Citrine|Crystal|Fire|Sun|Money, confidence, joy|In your wallet or where you work.|Much of it is heat-treated amethyst. Fades in sun.
+Tiger's eye|Crystal|Fire|Sun|Courage, focus, luck|Carry to interviews and exams.|Do not cut or grind it, as the dust is harmful.
+Labradorite|Crystal|Water|Moon|Magic, change, psychic protection|Hold during divination.|Keep out of salt water.
+Lapis lazuli|Crystal|Water|Jupiter|Truth, wisdom, inner sight|At the brow in meditation.|Keep dry. Contains pyrite.
+Carnelian|Crystal|Fire|Mars|Creativity, passion, motivation|Keep it where you make things.|Safe to rinse.
+Green aventurine|Crystal|Earth|Venus|Luck, opportunity, growth|In a pocket for games and new ventures.|Safe to rinse.
+Hematite|Crystal|Earth|Mars|Grounding, focus, strength|Hold after ritual to come back to earth.|Rusts in water.
+Malachite|Crystal|Earth|Venus|Transformation, protection, the heart|Near the bed or on an altar.|Contains copper. Never put it in water, and wash your hands after.
+White candle|Candle|All|Moon|Cleansing, peace, stands in for any color|Use when you do not have the right color.|Never leave a candle alone.
+Black candle|Candle|Earth|Saturn|Banishing, protection, absorbing|On the waning moon, for endings.|Never leave a candle alone.
+Red candle|Candle|Fire|Mars|Passion, courage, strength|When you need heat and drive.|Never leave a candle alone.
+Pink candle|Candle|Water|Venus|Self-love, friendship, romance|Fridays, on a waxing moon.|Never leave a candle alone.
+Orange candle|Candle|Fire|Sun|Creativity, success, attraction|Before a creative project or an interview.|Never leave a candle alone.
+Yellow candle|Candle|Air|Mercury|Study, communication, confidence|Wednesdays, for exams and conversations.|Never leave a candle alone.
+Green candle|Candle|Earth|Venus|Money, growth, luck, health|Waxing moon, for anything you want to grow.|Never leave a candle alone.
+Blue candle|Candle|Water|Jupiter|Healing, truth, calm|For peace at home and honest talks.|Never leave a candle alone.
+Purple candle|Candle|Air|Jupiter|Psychic power, wisdom, spirit|With tarot and meditation.|Never leave a candle alone.
+Frankincense|Resin & Oil|Fire|Sun|Blessing, purification, meditation|Burn on a charcoal disc to open a ritual.|Burn with a window open and on a heatproof base.
+Myrrh|Resin & Oil|Water|Moon|Healing, protection, honoring the dead|Burn with frankincense to balance it.|Avoid in pregnancy.
+Dragon's blood|Resin & Oil|Fire|Mars|Power, protection, strengthens spells|Add a little to any incense, or to ink for sigils.|Stains badly. Do not take it.
+Sandalwood|Resin & Oil|Water|Moon|Spirituality, wishes, protection|Incense for meditation.|Choose a sustainable source, as some species are threatened.
+Cedar|Resin & Oil|Fire|Sun|Purification, money, grounding|Chips in a drawer, or as incense.|The oil is toxic if taken.
+Olive oil|Resin & Oil|Fire|Sun|Anointing, blessing, peace|Base for your own anointing oils. Dress a candle toward you to draw in, away to send off.|Use a thin layer on candles, as oil feeds the flame.
+Salt|Kitchen|Earth|Earth|Protection, cleansing, grounding|Lines, circles, baths and jars.|Kills plants. Can poison pets in quantity.
+Black pepper|Kitchen|Fire|Mars|Banishing, protection, courage|In wards and freezer spells.|Irritates eyes and lungs.
+Garlic|Kitchen|Fire|Mars|Protection, healing, banishing|Hang a braid in the kitchen.|Toxic to cats and dogs.
+Honey|Kitchen|Water|Sun|Sweetening, love, kind words|Honey jars, or stirred into tea.|Never give it to babies under one year old.
+Lemon|Kitchen|Water|Moon|Cleansing, friendship, fresh starts|Clean floors or tools with lemon water.|Juice on skin can burn in the sun.
+Eggshell|Kitchen|Earth|Moon|Protection, boundaries|Wash, bake dry and grind to a powder for lines and jars.|Grind it gently and do not breathe in the dust.
+Apple|Kitchen|Water|Venus|Love, the dead, wisdom|Cut it crosswise to find the star inside. A common Samhain offering.|The seeds are toxic in quantity.
+Moon water|Other|Water|Moon|Cleansing, anointing, moon energy|Anoint candles or wipe down your altar.|Label it, and keep stones out of water you will drink.
+Feather|Other|Air|Mercury|Air element, messages, wafting smoke|To move smoke, or to stand for air on an altar.|Many wild bird feathers are illegal to keep, so check your local law.
+Iron nail|Other|Fire|Mars|Protection, breaking enchantment|In witch jars, or beneath a doorstep.|Sharp. Keep away from children and pets.
+Graveyard dirt|Other|Earth|Saturn|Ancestor work, protection, endings|Ask first, leave an offering and take very little.|Follow the cemetery's rules. Wash your hands after.
+`.trim().split('\n').map(l => l.split('|'));
+
+const SEED_JOURNAL = ['Welcome to your grimoire', `This page is yours to change or delete.
+
+Everything you write here stays on this phone. The app has no internet access at all, so nothing can leave it unless you make a backup yourself.
+
+Some ways to begin:
+• Write down today's moon and how you feel under it.
+• Draw one tarot card each morning.
+• Choose a small intention and turn it into a sigil.
+• Record a voice note when your hands are busy.`];
+
+const PHASES = {
+  'New Moon': ['Beginnings, intentions, rest', 'The sky is dark and the slate is clean. Set one intention, plan, and do quiet work.', 'Intention setting, divination, shadow work'],
+  'Waxing Crescent': ['Hope, courage, first steps', 'The first light returns. Take one small action toward your intention.', 'Attraction, luck, new projects'],
+  'First Quarter': ['Decision, effort, momentum', 'Half light, half dark. Push through whatever is in your way.', 'Courage, strength, motivation'],
+  'Waxing Gibbous': ['Refinement, patience, trust', 'Nearly there. Adjust, polish and keep the faith.', 'Growth, health, success'],
+  'Full Moon': ['Power, clarity, celebration', 'The peak of the cycle. Charge your tools, give thanks and see clearly.', 'Any spell, charging, divination, moon water'],
+  'Waning Gibbous': ['Gratitude, sharing, wisdom', 'The light begins to soften. Share what you learned.', 'Gratitude, cleansing, breaking habits'],
+  'Last Quarter': ['Release, forgiveness, balance', 'Let go of what did not work, without blame.', 'Banishing, cord cutting, forgiveness'],
+  'Waning Crescent': ['Rest, surrender, reflection', 'The last sliver. Rest before the cycle starts again.', 'Banishing, rest, dream work'],
+};
+const SIGNS = [
+  ['Aries', '♈', 'Bold starts, courage and quick action.'], ['Taurus', '♉', 'Comfort, money, beauty and lasting work.'],
+  ['Gemini', '♊', 'Communication, study and short trips.'], ['Cancer', '♋', 'Home, family and emotional healing.'],
+  ['Leo', '♌', 'Confidence, creativity and romance.'], ['Virgo', '♍', 'Health, order and careful work.'],
+  ['Libra', '♎', 'Balance, partnership and justice.'], ['Scorpio', '♏', 'Deep change, secrets and shadow work.'],
+  ['Sagittarius', '♐', 'Travel, truth and luck.'], ['Capricorn', '♑', 'Career, discipline and structure.'],
+  ['Aquarius', '♒', 'Friendship, freedom and new ideas.'], ['Pisces', '♓', 'Dreams, intuition and compassion.'],
+];
+// The four solar festivals move with the sun. The other four use their traditional dates.
+const SABBATS = {
+  Samhain: ['Honoring the dead and the witch\'s new year', 'Set a place for your ancestors, read cards, and carve a lantern.', 'Apples, pumpkins, black and orange candles'],
+  Yule: ['Winter solstice, the return of the light', 'Light a candle for the longest night, and decorate with evergreen.', 'Pine, cinnamon, gold and green candles'],
+  Imbolc: ['First stirrings of spring, and Brigid', 'Clean your home, bless your tools, and light every lamp for a moment.', 'Milk, snowdrops, white candles'],
+  Ostara: ['Spring equinox, balance and new life', 'Plant seeds and decorate eggs with sigils.', 'Eggs, flowers, pastel candles'],
+  Beltane: ['Fire, fertility and joy', 'Wear flowers, dance and make a wish by a flame.', 'Hawthorn, honey, red and white candles'],
+  Litha: ['Summer solstice, the height of the sun', 'Watch the sunrise and gather herbs at noon.', 'Sunflowers, chamomile, gold candles'],
+  Lughnasadh: ['First harvest, skill and bread', 'Bake bread and give thanks for your skills.', 'Grain, blackberries, yellow candles'],
+  Mabon: ['Autumn equinox, balance and gratitude', 'Share a meal and list what you have gathered this year.', 'Apples, leaves, brown and orange candles'],
+};
