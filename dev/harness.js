@@ -10,7 +10,8 @@ const fakePhone = files => {
   window.Native = {
     getText: n => F[n] || '', putText: (n, t) => { F[n] = t; return true; }, saveMedia: (n, b) => { M[n] = b; return true; }, deleteMedia: n => { delete M[n]; },
     startRecording: id => { window.__rec = id; tell('recording', id); }, stopRecording: () => { M[window.__rec] = window.__wav; tell('recorded'); }, level: () => Math.random() * 20000,
-    exportBackup: n => { __calls.push(['export', n]); tell('exported'); }, importBackup: () => { __calls.push(['import']); tell('cancelled'); }, copyOut: (id, n) => { __calls.push(['copy', id, n, !!M[id]]); tell('copied'); },
+    exportBackup: n => { __calls.push(['export', n]); tell('exported'); }, importBackup: () => { __calls.push(['import']); tell(window.__incoming ? 'incoming' : 'cancelled'); }, incoming: () => window.__incoming || '', clearIncoming: () => { __calls.push(['clear']); }, hasMedia: id => !!M[id],
+    backupInfo: () => JSON.stringify(window.__backup || { on: false }), chooseFolder: () => { window.__backup = { on: true, at: 0, note: '', folder: 'USB drive, Magic' }; tell('folder'); }, forgetFolder: () => { window.__backup = null; }, backupNow: () => { __calls.push(['now']); tell('backupstep', '1 of 2'); window.__backup.at = Date.now(); tell('backedup', '2'); }, readFolder: f => { __calls.push(['read', f]); tell(window.__incoming ? 'incoming' : 'nobackup'); }, copyOut: (id, n) => { __calls.push(['copy', id, n, !!M[id]]); tell('copied'); },
     isLocked: () => false, lockEnabled: () => window.__lock, unlock: () => tell('unlocked'), lockNow: () => tell('locked'), setLock: on => { window.__lock = on; tell(on ? 'lockon' : 'lockoff'); }, buzz: () => {}, quit: () => __calls.push(['quit']),
   };
 };

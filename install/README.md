@@ -25,4 +25,10 @@ Install the newer `Grimore.apk` over the old one in the same way. Your grimoire 
 
 ## Before you rely on it
 
-Open **Control Panel > Backup and restore** and save a backup file now and then. Your entries are only on your phone, so a backup is the only way to get them back if the phone is lost.
+Your entries are only on your phone, so a backup is the only way to get them back if the phone is lost.
+
+1. Plug a USB drive into the phone. A folder on the phone also works, but it is lost if the phone is.
+2. Open **Control Panel > Backup and restore** and tap **Choose a folder**.
+3. Pick or make a folder, then tap **Use this folder** and **Allow**.
+
+Grimore then backs up once a week, whenever it can reach the folder. Tap **Back up now** to do it at any time. On a new phone, choose the same folder and Grimore offers to bring everything back.

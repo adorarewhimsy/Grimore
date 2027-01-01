@@ -11,7 +11,7 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 | Icon | What it does |
 | --- | --- |
 | Spellbook | 27 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
-| Ingredients | 62 herbs, crystals, candles, oils and kitchen items, with uses and safety notes. Linked to the spells that use them. |
+| Ingredients | 146 herbs, crystals, candles, oils and kitchen items, with uses and safety notes. Linked to the spells that use them. |
 | Journal | Dated entries stamped with that day's moon phase and sign. |
 | Tarot | The 1909 Rider-Waite-Smith deck, seven spreads, your own card notes, and saved readings. |
 | Moon Phases | Tonight's moon, a calendar, a phase guide and the eight sabbats. Worked out on the phone. |
@@ -25,7 +25,9 @@ Themes: classic XP blue, purple, blood red and toxic green.
 
 ## Privacy
 
-The app has no internet permission, so it cannot send anything anywhere. Entries live in the app's private storage, and cloud backup is turned off. **Uninstalling the app deletes your grimoire**, so save a backup file first from Control Panel, under Backup and restore.
+The app has no internet permission, so it cannot send anything anywhere. Entries live in the app's private storage, and cloud backup is turned off. **Uninstalling the app deletes your grimoire**, so turn on the weekly backup in Control Panel, under Backup and restore.
+
+The weekly backup copies new things to a folder you choose, such as one on a USB drive. Copies are stored under names that the gallery does not recognize as pictures. Restoring adds what is missing and leaves the rest alone. Backups are not encrypted.
 
 Nothing you write in the app is in this repository.
 
@@ -35,6 +37,7 @@ The interface is plain HTML, CSS and JavaScript in `app/assets/www`, shown in an
 
 - Build: `./build.sh` (its first lines say what it needs)
 - Check: `NODE_PATH=$(npm root -g) node dev/test.js` (needs Playwright)
+- Check the backup code: `dev/check-backup.sh` (its first lines say what it needs)
 
 ## Credits
 

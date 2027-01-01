@@ -160,7 +160,7 @@ function openEntry(list, x, editing) {
     },
   });
 }
-function balloonBin(name, undo) { document.querySelectorAll('.balloon').forEach(b => b.remove()); balloon('Moved to the Recycle Bin', `"${name}" can be restored from there. Tap here to undo.`, undo); }
+function balloonBin(name, undo) { document.querySelectorAll('.balloon').forEach(b => b.remove()); balloon('Moved to the Recycle Bin', `"${name}" can be restored from there. Tap here to undo.`, undo, 'bin'); }
 
 // ---- Attachments ----
 const ATTACH = { photos: ['Photo', 'pictures'], drawings: ['Drawing', 'paint'], sigils: ['Sigil', 'sigil'], voice: ['Voice note', 'voice'] };

@@ -98,8 +98,8 @@ function tray() {
   $('traymoon').innerHTML = Moon.svg(m.angle, 20, Store.settings.south);
   $('clock').textContent = fmtTime(Date.now());
 }
-function balloon(title, text, run) {
-  const el = h('button', { class: 'balloon' }, h('b', {}, pic('moon', 22), title), text);
+function balloon(title, text, run, ic = 'moon') {
+  const el = h('button', { class: 'balloon' }, h('b', {}, pic(ic, 22), title), text);
   $('layer').append(el);
   const t = setTimeout(() => el.remove(), 9000);
   el.addEventListener('click', () => { clearTimeout(t); el.remove(); if (run) run(); });

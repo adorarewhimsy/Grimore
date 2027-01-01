@@ -86,6 +86,7 @@ const SEED_SPELLS = [
  'Road be clear and road be kind.\nSafely there and home, I find.', ''],
 ];
 
+// Only ever add new lines at the END of this list. Each line's position is its permanent id on people's phones.
 // name | kind | element | planet | magical uses | how to use | care and safety
 const SEED_INGR = `
 Rosemary|Herb|Fire|Sun|Protection, cleansing, memory, love|Burn as a smoke cleanser, add to jars, or use in place of almost any herb.|Food amounts are fine. Avoid large amounts in pregnancy.
@@ -150,6 +151,90 @@ Moon water|Other|Water|Moon|Cleansing, anointing, moon energy|Anoint candles or 
 Feather|Other|Air|Mercury|Air element, messages, wafting smoke|To move smoke, or to stand for air on an altar.|Many wild bird feathers are illegal to keep, so check your local law.
 Iron nail|Other|Fire|Mars|Protection, breaking enchantment|In witch jars, or beneath a doorstep.|Sharp. Keep away from children and pets.
 Graveyard dirt|Other|Earth|Saturn|Ancestor work, protection, endings|Ask first, leave an offering and take very little.|Follow the cemetery's rules. Wash your hands after.
+Calendula|Herb|Fire|Sun|Joy, legal matters, protection, healing|Petals in baths and around candles, or a garland over the door.|Avoid taking it in pregnancy or with a ragweed allergy.
+Lemon balm|Herb|Water|Moon|Calm, love, easing sadness|Tea before bed, or a sachet beneath the pillow.|It can cause drowsiness. Ask a doctor first if you take thyroid medicine.
+St. John's wort|Herb|Fire|Sun|Banishing gloom, protection, strength|Hang a dried bunch over a door or window at midsummer.|Do not take it with medicines. It weakens many, including birth control and antidepressants.
+Hyssop|Herb|Fire|Jupiter|Purification, blessing, clearing guilt|Add to a cleansing bath, or brush a bundle around the room.|The oil can cause seizures. Avoid in pregnancy.
+Angelica|Herb|Fire|Sun|Protection, blessing, calling on guardians|Keep the dried root in a charm bag.|Avoid in pregnancy. Never pick it wild, as it looks like deadly hemlock.
+Valerian|Herb|Water|Venus|Sleep, peace after arguments, protection|A little dried root in a sachet.|It smells strong and attracts cats. Do not mix with sleeping pills or alcohol.
+Passionflower|Herb|Water|Venus|Peace, sleep, friendship|Dried in a dream pillow, or placed where people argue.|It can cause drowsiness. Avoid in pregnancy.
+Hops|Herb|Air|Mars|Sleep, healing, calm|Stuff a small pillow with the dried cones.|Poisonous to dogs.
+Juniper|Herb|Fire|Sun|Protection from theft, cleansing, health|Burn a few berries or hang a sprig by the door.|Some kinds are poisonous. Avoid taking it in pregnancy or with kidney disease.
+Pine|Herb|Air|Mars|Cleansing, prosperity, renewal|Needles in a floor wash, or cones on a Yule altar.|Sap burns fiercely, so keep dried branches away from candles.
+Fennel|Herb|Fire|Mercury|Courage, protection, clear speech|Hang it at the window, or carry the seeds.|Food amounts are fine.
+Dill|Herb|Fire|Mercury|Money, luck, protecting children|Hang it over a doorway, or add seeds to a money jar.|Food amounts are fine.
+Parsley|Herb|Air|Mercury|Purification, luck, honoring the dead|Use in a cleansing bath, or as an offering.|Food amounts are fine. Avoid large amounts in pregnancy.
+Coriander|Herb|Fire|Mars|Love, health, peace at home|Add seeds to a love sachet.|Food amounts are fine.
+Marjoram|Herb|Air|Mercury|Happiness, love, easing grief|A little in each room, or in a grief sachet.|Food amounts are fine.
+Oregano|Herb|Air|Venus|Joy, strength, letting go|Cook with intention, or plant it by the home.|Food amounts are fine. Toxic to cats and dogs in quantity.
+Ginger|Herb|Fire|Mars|Power, passion, speeding a spell up|Add a pinch to any charm to give it heat.|Large amounts can thin the blood.
+Turmeric|Herb|Fire|Mars|Purification, strength, protection|Mix with salt and water to mark a boundary outdoors.|Stains skin, cloth and counters.
+Nutmeg|Herb|Fire|Jupiter|Luck, money, travel|Carry a whole nut as a lucky charm.|Poisonous in large amounts, to people and pets.
+Cardamom|Herb|Water|Venus|Love, warmth, sweet words|Add to coffee or wine shared with someone dear.|Food amounts are fine.
+Star anise|Herb|Air|Jupiter|Psychic power, luck, warding the evil eye|Place one at each corner of an altar.|Buy it as food. The Japanese kind looks the same and is poisonous.
+Allspice|Herb|Fire|Mars|Money, luck, determination|Burn a little, or add berries to a money jar.|Food amounts are fine.
+Vanilla|Herb|Water|Venus|Love, comfort, sweetness|Keep a pod in the sugar bowl, or dab extract on a candle holder.|Extract contains alcohol, so keep it away from flames.
+Hibiscus|Herb|Water|Venus|Love, passion, divination|Petals in a bowl of water for scrying, or as tea.|It can lower blood pressure. Avoid in pregnancy.
+Violet|Herb|Water|Venus|Love, peace, protection from harm|Wear or carry the flowers.|Do not confuse it with African violet, which is not for eating.
+Honeysuckle|Herb|Earth|Jupiter|Money, memory, sweet luck|Ring a green candle with the flowers.|The berries are poisonous.
+Lilac|Herb|Water|Venus|Clearing spirits, memory, new love|Fresh flowers in the home for a few days in spring.|Flowers fade fast, so replace them when they wilt.
+Hawthorn|Herb|Fire|Mars|Protection, the heart, fairy lore|Hang a sprig at Beltane. By old custom it stays outdoors.|Has sharp thorns. Do not take it with heart medicine.
+Willow|Herb|Water|Moon|Moon magic, grief, healing|Use a fallen twig as a wand, or bind a besom with it.|Do not take the bark if you cannot have aspirin.
+Oak|Herb|Fire|Sun|Strength, endurance, luck|Carry an acorn, or set one on the windowsill.|Acorns and leaves are toxic to dogs and horses.
+Ivy|Herb|Water|Saturn|Loyalty, protection, binding|Let it grow on a wall, or wind it around a wreath.|Poisonous to eat, and the sap can irritate skin.
+Holly|Herb|Fire|Mars|Protection, luck, midwinter|Hang it over the door at Yule.|The berries are poisonous to people and pets.
+Clover|Herb|Air|Mercury|Luck, money, protection|Press one in this grimoire or in your wallet.|Pick it only from unsprayed ground.
+Plantain leaf|Herb|Earth|Venus|Protection, healing, strength|Tie a leaf in red thread and carry it.|This is the lawn weed, not the banana. Pick it from unsprayed ground.
+Burdock|Herb|Water|Venus|Warding, cleansing, grounding|Cut dried root into beads and string them.|The burrs irritate skin. Never dig it wild, as the root looks like belladonna.
+Mullein|Herb|Fire|Saturn|Courage, protection from nightmares, spirit work|A leaf beneath the pillow. Dried stalks were once dipped in wax as torches.|The fine hairs irritate skin and throat.
+Skullcap|Herb|Water|Saturn|Faithfulness, peace, relaxation|Add to a sachet for a calm home.|Avoid in pregnancy or with liver disease.
+Eucalyptus|Herb|Water|Moon|Healing, cleansing, protection|Hang a bunch in the shower, out of the spray.|The oil is poisonous if swallowed. Toxic to pets.
+Lemongrass|Herb|Air|Mercury|Clearing the way, psychic power, luck|Add to a floor wash, or burn dried.|Avoid large amounts in pregnancy.
+Blessed thistle|Herb|Fire|Mars|Breaking hexes, strength, purification|Keep a bowl of it in a room to lift the mood.|Avoid in pregnancy or with a ragweed allergy.
+Mandrake|Herb|Fire|Mercury|Protection, power, the classic witch's root|Use a picture or a carved root in its place.|Deadly poisonous. Never eat, burn or brew it.
+Belladonna|Herb|Water|Saturn|Old flying lore, endings, the underworld|Know it from stories, and work with a drawing of it.|Deadly poisonous, even to touch for long. Never eat, burn or brew it.
+Smoky quartz|Crystal|Earth|Saturn|Grounding, release, easing fear|Hold it at the end of a hard day.|Fades in strong sun.
+Rutilated quartz|Crystal|Fire|Sun|Energy, clarity, moving past a block|Keep it beside a stalled project.|Safe to rinse.
+Ametrine|Crystal|Air|Mercury|Balance, focus, ending a habit|Hold while choosing between two paths.|Fades in strong sun.
+Fluorite|Crystal|Air|Mercury|Focus, study, mental order|On your desk while you learn.|Soft and easily chipped. Keep it dry.
+Pyrite|Crystal|Fire|Sun|Wealth, willpower, confidence|In a money bowl or where you work.|Rusts when wet and can make acid. Never put it in water you will drink.
+Jade|Crystal|Earth|Venus|Luck, long life, harmony|Wear it daily as a charm.|Many cheap pieces are dyed, and dye can run in water.
+Red jasper|Crystal|Fire|Mars|Strength, stamina, courage|Carry it when you need to keep going.|Safe to rinse.
+Ocean jasper|Crystal|Water|Moon|Joy, patience, letting go|Hold it and breathe with the pattern.|Safe to rinse.
+Moss agate|Crystal|Earth|Venus|Growth, gardens, new beginnings|Bury one in a plant pot.|Safe to rinse.
+Blue lace agate|Crystal|Air|Mercury|Calm speech, peace, comfort|Hold before a hard conversation.|Fades in strong sun.
+Bloodstone|Crystal|Fire|Mars|Courage, vitality, protection|Carry into a challenge.|Contains iron, so do not soak it.
+Black onyx|Crystal|Earth|Saturn|Self-control, protection, endings|Wear when you need firm boundaries.|Often dyed, so keep it out of water.
+Snowflake obsidian|Crystal|Earth|Saturn|Balance, seeing patterns, patience|Hold during shadow work.|It is volcanic glass, so broken edges are razor sharp.
+Garnet|Crystal|Fire|Mars|Passion, commitment, energy|Wear it near the heart.|Safe to rinse. Cutting or grinding makes harmful dust.
+Ruby|Crystal|Fire|Sun|Vitality, love, power|Wear to feel bold.|Many are filled with glass, so wash them gently.
+Emerald|Crystal|Earth|Venus|Love, truth, abundance|Wear on a Friday.|Usually oiled, so avoid hot water and soap.
+Sapphire|Crystal|Water|Saturn|Wisdom, loyalty, promises|Hold when you give your word.|Safe to rinse.
+Aquamarine|Crystal|Water|Moon|Courage, calm seas, clear speech|Carry when you travel over water.|Fades in strong sun.
+Turquoise|Crystal|Earth|Venus|Protection, travel, friendship|Give one to a friend, as a gift is luckiest.|Absorbs oil and water, and contains copper. Keep it dry.
+Amazonite|Crystal|Water|Mercury|Truth, hope, soothing nerves|Hold while you write what you mean to say.|May contain traces of copper and lead. Keep it out of water you will drink.
+Sodalite|Crystal|Water|Moon|Logic, truth, intuition working together|On your desk or by your tarot deck.|Salt water damages it. Keep it dry.
+Celestite|Crystal|Air|Venus|Peace, dreams, angelic contact|In the bedroom, out of the sun.|Very soft, and fades in light. Keep it dry.
+Angelite|Crystal|Air|Venus|Comfort, kindness, guides|Hold in meditation.|Water damages it. Keep it dry.
+Howlite|Crystal|Air|Moon|Patience, sleep, calming anger|Beneath the pillow.|Soaks up liquid. Often dyed to pass as turquoise.
+Lepidolite|Crystal|Water|Jupiter|Calm, change, easing worry|On the bedside table.|Flakes easily and contains lithium. Keep it dry, and wash your hands after.
+Kyanite|Crystal|Air|Mercury|Alignment, clear speech, cutting ties|Sweep a blade of it around you to clear old cords.|Splinters easily. Keep it dry.
+Rhodonite|Crystal|Fire|Venus|Forgiveness, self-worth, mending|Hold after an argument.|Keep it dry, as it can tarnish.
+Rhodochrosite|Crystal|Fire|Venus|Self-love, old wounds, tenderness|At the heart in meditation.|Very soft. Keep it away from water and acid.
+Sunstone|Crystal|Fire|Sun|Joy, luck, leadership|Carry on gray days.|Keep it away from hot water.
+Peridot|Crystal|Earth|Venus|Renewal, releasing envy, warmth|Wear in spring and summer.|Acid and sudden heat damage it.
+Opal|Crystal|Water|Moon|Emotion, creativity, mystery|Wear when you make art.|Cracks if it dries out or heats up quickly.
+Iolite|Crystal|Water|Saturn|Vision, finding your way, journeys|Hold before divination.|Chips easily along its grain.
+Unakite|Crystal|Earth|Venus|Healing, balance, partnership|Keep one in the home you share.|Safe to rinse.
+Apatite|Crystal|Air|Mercury|Motivation, learning, clear goals|Beside your to-do list.|Soft. Keep it away from acid.
+Chrysocolla|Crystal|Water|Venus|Gentle speech, peace, wisdom|Hold before you teach or comfort.|Contains copper. Never put it in water, and wash your hands after.
+Azurite|Crystal|Water|Jupiter|Insight, the third eye, study|Look at it before meditation.|Contains copper, and is soft. Never put it in water, and wash your hands after.
+Shungite|Crystal|Earth|Saturn|Cleansing, grounding, shielding|By the door or beside your desk.|Leaves black marks. Do not drink water it has sat in.
+Jet|Crystal|Earth|Saturn|Mourning, protection, absorbing grief|Wear to honor the dead.|It is fossil wood, so it scratches and can burn.
+Amber|Crystal|Fire|Sun|Warmth, healing, ancient wisdom|Wear against the skin.|It is fossil resin, so it melts and burns. Beads are a choking risk for babies.
+Lodestone|Crystal|Earth|Venus|Attraction, drawing love or money|Keep a pair in a charm bag and name what you draw in.|A natural magnet. Keep it away from pacemakers and bank cards.
+Moldavite|Crystal|Fire|Sun|Rapid change, transformation|Hold for short sessions only.|Most sold online is fake green glass. Chips easily.
+Pearl|Crystal|Water|Moon|Purity, moon magic, wisdom from hardship|Wear on a Monday.|Perfume, sweat and acid damage it.
 `.trim().split('\n').map(l => l.split('|'));
 
 const SEED_JOURNAL = ['Welcome to your grimoire', `This page is yours to change or delete.

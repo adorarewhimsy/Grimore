@@ -89,11 +89,45 @@ const tests = {
     await page.evaluate(() => openMoon()); for (const t of ['Calendar', 'Phases', 'Year wheel']) { await page.click(`[role=tab]:has-text("${t}")`); assert.ok(!/undefined|\[object/.test(await page.locator('.win').innerText())); await page.screenshot({ path: `/tmp/p/t-${t.split(' ')[0]}.png` }); }
     await page.evaluate(() => { Store.set('south', true); openDisplay(); }); await page.click('.swatch:has-text("Blood Red")'); await page.selectOption('[aria-label=Size]', '1.27'); await page.selectOption('[aria-label=Wallpaper]', 'circle'); assert.equal(await page.evaluate(() => document.body.dataset.theme), 'red');
     await page.evaluate(() => openSearch()); await page.fill('[aria-label="Search everything"]', 'moon'); assert.ok(await page.locator('.win:not(.off) .group').count() >= 3);
-    await page.evaluate(() => openBackup()); await page.click('text=Save a backup file'); await page.waitForTimeout(100); await page.click('.dlg .btn.main'); assert.ok((await page.evaluate(() => Store.settings.backup)) > 0); await page.click('text=Restore from a file'); await page.click('text=Choose backup'); await page.waitForTimeout(80); assert.equal(await page.evaluate(() => Store.live('spells').length), 27);
+    await page.evaluate(() => openBackup()); await page.click('.btn:text-is("Back up")'); await page.click('.dlg .btn.main'); assert.ok((await page.evaluate(() => __calls.map(c => c[0]))).includes('export')); await page.screenshot({ path: '/tmp/p/t-backup0.png' });
     await page.evaluate(() => openLock()); await page.click('text=Turn the lock on'); await page.waitForTimeout(80); await page.click('#start'); await page.click('#smenu footer >> text=Lock'); await page.waitForTimeout(80); assert.ok(await page.locator('#login').isVisible()); await page.click('#login button'); await page.waitForTimeout(80); assert.equal(await page.locator('#login').count(), 0);
   },
   async 'a damaged file is kept and reported'(_, ctx) {
-    const a = await launch({ files: { 'settings.json': '{"seeded":1}', 'journal.json': '[{"id":' } }); await a.page.waitForTimeout(200); assert.ok(await a.page.locator('.dlg').isVisible()); await a.page.evaluate(() => { Store.add('journal', { title: 'x', when: 1 }); Store.flush(); }); assert.ok((await a.page.evaluate(() => Object.keys(__files))).some(n => n.startsWith('journal.damaged'))); await a.browser.close();
+    const a = await launch({ files: { 'settings.json': '{"seeded":2}', 'journal.json': '[{"id":' } }); await a.page.waitForTimeout(200); assert.ok(await a.page.locator('.dlg').isVisible()); await a.page.evaluate(() => { Store.add('journal', { title: 'x', when: 1 }); Store.flush(); }); assert.ok((await a.page.evaluate(() => Object.keys(__files))).some(n => n.startsWith('journal.damaged'))); await a.browser.close();
+  },
+  async 'an update adds new ingredients and keeps the old grimoire'() {
+    const old = [{ id: 'i0', title: 'Rosemary', kind: 'Herb', notes: 'from my garden' }, { id: 'i1', title: 'Lavender', kind: 'Herb', deleted: 5 }, { id: 'mine', title: 'fluorite ', kind: 'Crystal', uses: 'my own words' }];
+    const a = await launch({ files: { 'settings.json': '{"seeded":1,"theme":"red"}', 'ingredients.json': JSON.stringify(old), 'spells.json': '[{"id":"x","title":"Mine"}]' } });
+    const r = await a.page.evaluate(() => ({ i: JSON.parse(__files['ingredients.json']), s: JSON.parse(__files['spells.json']), set: JSON.parse(__files['settings.json']), total: SEED_INGR.length }));
+    assert.deepEqual(r.i.slice(0, 3), old); assert.equal(r.i.length, 3 + r.total - 62 - 1); assert.equal(r.i.filter(x => /fluorite/i.test(x.title)).length, 1); assert.equal(r.i.filter(x => x.title === 'Salt').length, 0);
+    assert.equal(r.s.length, 1); assert.equal(r.set.seeded, 2); assert.equal(r.set.theme, 'red'); assert.equal(new Set(r.i.map(x => x.id)).size, r.i.length); assert.deepEqual(a.errors, []); await a.browser.close();
+  },
+  async 'the weekly backup turns on, runs and turns off'({ page }) {
+    const calls = () => page.evaluate(() => __calls.map(c => c[0]));
+    await page.evaluate(() => openBackup()); await page.click('text=Choose a folder'); await page.waitForSelector('text=Not backed up yet'); assert.ok(!(await calls()).includes('now'), 'an untouched grimoire is not backed up');
+    await page.click('text=Back up now'); await page.waitForSelector('text=2 new files copied'); await page.click('.dlg .btn.main'); await page.waitForSelector('text=Last backup'); await page.screenshot({ path: '/tmp/p/t-backup.png' });
+    await page.click('text=Turn off'); await page.click('.dlg .btn.main'); await page.waitForSelector('text=Choose a folder');
+    await page.evaluate(() => Store.add('journal', { title: 'Mine', when: 1 })); await page.click('text=Choose a folder'); await page.waitForSelector('text=Backup finished'); assert.equal((await calls()).filter(c => c === 'now').length, 2);
+    assert.equal(await page.locator('#busy').count(), 0);
+  },
+  async 'restoring adds what is missing and leaves the rest alone'({ page }) {
+    const r = await page.evaluate(() => {
+      const copy = x => JSON.parse(JSON.stringify(x)), sp = copy(Store.data.spells);
+      sp[0].notes = 'from backup'; sp[0].updated++; sp[1].notes = 'from backup'; sp[1].updated++; sp.push({ id: 'n1', title: 'New', created: 1, updated: 1 });
+      window.__incoming = JSON.stringify({ 'spells.json': JSON.stringify(sp), 'photos.json': JSON.stringify([{ id: 'p1', title: 'Gone', files: ['gone.jpg'] }]), 'settings.json': '{"theme":"green","seeded":1}' });
+      Store.data.spells[0].notes = 'written here'; Store.data.spells[0].updated += 9; const before = JSON.stringify(Store.data);
+      const dry = mergeBackup(true), same = before === JSON.stringify(Store.data), res = mergeBackup(false), again = mergeBackup(true);
+      const s = Store.data.spells, out = { dry, same, res, again, n: s.length, a: s[0].notes, b: s[1].notes, theme: Store.settings.theme, lists: Object.keys(Store.data) };
+      const kept = JSON.stringify(Store.data); out.bad = ['', '{', '{}', '{"spells.json":"[{"}'].map(t => { window.__incoming = t; return mergeBackup(false); }); out.safe = kept === JSON.stringify(Store.data); return out;
+    });
+    assert.ok(r.same); assert.equal(r.n, 28); assert.equal(r.a, 'written here'); assert.equal(r.b, 'from backup'); assert.notEqual(r.theme, 'green'); assert.equal(r.res.added, 2); assert.equal(r.res.lost, 1); assert.equal(r.again.added, 1); assert.deepEqual(r.bad, [null, null, null, null]); assert.ok(r.safe);
+  },
+  async 'a new phone is offered the backup in the folder and gets all of it'({ page }) {
+    await page.evaluate(() => { window.__incoming = JSON.stringify({ 'spells.json': JSON.stringify([{ id: 'n1', title: 'My own', created: 1, updated: 2 }]), 'settings.json': '{"theme":"green","seeded":1}' }); openBackup(); });
+    await page.click('text=Choose a folder'); await page.waitForSelector('text=Bring back what is missing?'); await page.screenshot({ path: '/tmp/p/t-bring.png' });
+    await page.evaluate(() => { const w = Store.write; Store.write = (...a) => { const ok = w.apply(Store, a); sessionStorage.setItem('files', JSON.stringify(__files)); return ok; }; });
+    await page.click('.dlg .btn.main'); await page.waitForSelector('#boot'); await page.click('#boot').catch(() => {}); await page.waitForSelector('text=1 entry restored');
+    const f = JSON.parse(await page.evaluate(() => sessionStorage.getItem('files'))); assert.deepEqual(JSON.parse(f['spells.json']).map(x => x.title), ['My own']); assert.equal(JSON.parse(f['settings.json']).theme, 'green');
   },
   async 'landscape and large screens lay out'({ page }) { await page.setViewportSize({ width: 915, height: 412 }); await page.waitForTimeout(150); await page.evaluate(() => { openLibrary('ingredients'); }); await page.click('[aria-label=Maximize]'); assert.ok(await page.locator('.tasks').isVisible()); await page.screenshot({ path: '/tmp/p/t-land.png' }); },
 };

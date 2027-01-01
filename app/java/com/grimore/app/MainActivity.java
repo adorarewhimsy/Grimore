@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     private static final String TAG = "Grimore";
     private static final String HOST = "grimore.local";
     private static final long RELOCK_MS = 60_000;
-    private static final int REQ_PICK = 1, REQ_CAMERA = 2, REQ_EXPORT = 3, REQ_IMPORT = 4, REQ_COPY = 5, REQ_MIC = 6;
+    private static final int REQ_PICK = 1, REQ_CAMERA = 2, REQ_EXPORT = 3, REQ_IMPORT = 4, REQ_COPY = 5, REQ_MIC = 6, REQ_FOLDER = 7;
 
     private WebView web;
     private Vault vault;
@@ -64,7 +64,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        vault = new Vault(getFilesDir());
+        vault = Vault.of(this);
+        WeeklyBackup.schedule(this);
         prefs = getSharedPreferences("grimore", MODE_PRIVATE);
         locked = prefs.getBoolean("lock", false);
         applySecureFlag();
@@ -265,12 +266,18 @@ public class MainActivity extends Activity {
         Uri uri = data.getData();
         new Thread(() -> {
             try {
+                if (req == REQ_FOLDER) {
+                    try { WeeklyBackup.choose(this, uri); }
+                    catch (SecurityException e) { tell("error", "That folder does not allow saving. Please choose another one."); return; }
+                    tell("folder", "");
+                    return;
+                }
                 if (req == REQ_EXPORT) {
                     try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) { vault.exportTo(o); }
                     tell("exported", "");
                 } else if (req == REQ_IMPORT) {
                     try (InputStream i = getContentResolver().openInputStream(uri)) { vault.importFrom(i); }
-                    tell("imported", "");
+                    tell("incoming", "");
                 } else if (req == REQ_COPY) {
                     try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) {
                         Files.copy(vault.mediaFile(copyId).toPath(), o);
@@ -404,6 +411,47 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void importBackup() {
             runOnUiThread(() -> start(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT));
+        }
+        @JavascriptInterface public String backupInfo() { return WeeklyBackup.info(MainActivity.this); }
+        @JavascriptInterface public void chooseFolder() {
+            // "Local only" leaves out cloud drives, so the copy stays on things the person owns.
+            runOnUiThread(() -> start(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                .addFlags(WeeklyBackup.FLAGS | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), REQ_FOLDER));
+        }
+        @JavascriptInterface public void forgetFolder() { WeeklyBackup.forget(MainActivity.this); }
+        @JavascriptInterface public void backupNow() {
+            new Thread(() -> {
+                int n = WeeklyBackup.go(getApplicationContext(), vault, this::step);
+                tell(n < 0 ? "backupfail" : "backedup", String.valueOf(n));
+            }).start();
+        }
+        /** Reads the newest list in the folder, and with `files` also copies back missing photos and recordings. */
+        @JavascriptInterface public void readFolder(boolean files) {
+            if (locked) return;
+            new Thread(() -> {
+                try {
+                    TreeShelf shelf = new TreeShelf(MainActivity.this, WeeklyBackup.folder(MainActivity.this));
+                    JSONObject list = FolderBackup.newest(shelf);
+                    if (list == null) { tell("nobackup", ""); return; }
+                    if (files) FolderBackup.fetch(shelf, list, vault, this::step);
+                    vault.setIncoming(list.getJSONObject("data"));
+                    tell("incoming", "");
+                } catch (IOException | org.json.JSONException | RuntimeException e) {
+                    Log.w(TAG, "Folder could not be read", e);
+                    tell("error", "The backup folder could not be read. Check that it is still there and the drive is plugged in.");
+                }
+            }).start();
+        }
+        private void step(int done, int of) { tell("backupstep", (done + 1) + " of " + of); }
+        @JavascriptInterface public String incoming() {
+            if (locked) return "";
+            try { return vault.readIncoming(); } catch (IOException e) { Log.w(TAG, "incoming", e); return ""; }
+        }
+        @JavascriptInterface public void clearIncoming() {
+            try { vault.setIncoming(null); } catch (IOException e) { Log.w(TAG, "incoming", e); }
+        }
+        @JavascriptInterface public boolean hasMedia(String id) {
+            try { return vault.mediaFile(id).exists(); } catch (IOException e) { return false; }
         }
         @JavascriptInterface public void copyOut(String id, String fileName) {
             copyId = id;

@@ -9,21 +9,34 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** All of the user's entries and media, as plain files in the app's private folder. */
 final class Vault {
     private final File root;
     private final File data;
     private final File media;
+    private static Vault shared;
+
+    /** One vault for the whole app, so the weekly backup and the open window take turns. */
+    static synchronized Vault of(android.content.Context c) {
+        if (shared == null) shared = new Vault(c.getFilesDir());
+        return shared;
+    }
 
     Vault(File filesDir) {
         root = filesDir;
         data = new File(root, "data");
         media = new File(root, "media");
         recover();
+        incoming().delete();
         data.mkdirs();
         media.mkdirs();
     }
@@ -83,43 +96,92 @@ final class Vault {
         }
     }
 
-    /** Unpacks fully into a side folder first. The current grimoire is only replaced once that worked. */
+    /** What a backup held, waiting for the page to add the parts that are missing. */
+    private File incoming() { return new File(root, "incoming.json"); }
+
+    synchronized String readIncoming() throws IOException {
+        File f = incoming();
+        return f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : "";
+    }
+
+    /** Keeps only the text. Pass null once it has been dealt with. */
+    synchronized void setIncoming(JSONObject text) throws IOException {
+        if (text == null) incoming().delete();
+        else write(incoming(), text.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Every list of entries, by file name. */
+    synchronized JSONObject allText() throws IOException {
+        JSONObject o = new JSONObject();
+        File[] files = data.listFiles();
+        try {
+            if (files != null) for (File f : files) {
+                if (f.getName().endsWith(".json")) o.put(f.getName(), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+            }
+        } catch (JSONException e) { throw new IOException(e); }
+        return o;
+    }
+
+    synchronized List<File> mediaFiles() {
+        List<File> out = new ArrayList<>();
+        File[] files = media.listFiles();
+        if (files != null) for (File f : files) if (!f.getName().endsWith("~") && !f.getName().equals("copy.png")) out.add(f);
+        return out;
+    }
+
+    /** True once there is anything beyond the untouched starter entries. Unreadable lists count, to be safe. */
+    synchronized boolean hasOwnWork() {
+        try {
+            JSONObject all = allText();
+            for (java.util.Iterator<String> i = all.keys(); i.hasNext(); ) {
+                String name = i.next(), text = all.getString(name);
+                if (name.equals("settings.json")) continue;
+                if (!text.startsWith("[")) { if (new JSONObject(text).length() > 0) return true; continue; }
+                JSONArray a = new JSONArray(text);
+                for (int n = 0; n < a.length(); n++) {
+                    JSONObject x = a.getJSONObject(n);
+                    if (!x.optBoolean("starter") || x.optLong("updated") != x.optLong("created") || x.has("deleted")) return true;
+                }
+            }
+            return false;
+        } catch (IOException | JSONException e) { return true; }
+    }
+
+    /** Unpacks a backup file to one side, then hands its text to the page and adds the media this phone lacks. */
     synchronized void importFrom(InputStream in) throws IOException {
-        File next = new File(root, "restore");
+        File next = new File(root, "unpack");
         deleteTree(next);
-        File nextData = new File(next, "data");
-        File nextMedia = new File(next, "media");
-        nextData.mkdirs();
-        nextMedia.mkdirs();
+        next.mkdirs();
         boolean marked = false, complete = false;
+        JSONObject text = new JSONObject();
         try (ZipInputStream z = new ZipInputStream(in)) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 String n = e.getName();
-                if (n.equals("grimore-backup.txt")) { marked = true; continue; }
-                if (n.equals("complete.txt")) { complete = true; continue; }
-                File target;
-                if (n.startsWith("data/")) target = in(nextData, n.substring(5));
-                else if (n.startsWith("media/")) target = in(nextMedia, n.substring(6));
-                else continue;
-                Files.copy(z, target.toPath());
+                if (n.equals("grimore-backup.txt")) marked = true;
+                else if (n.equals("complete.txt")) complete = true;
+                else if (n.startsWith("data/")) {
+                    File f = in(next, n.substring(5) + ".text");
+                    Files.copy(z, f.toPath());
+                    text.put(n.substring(5), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+                } else if (n.startsWith("media/")) Files.copy(z, in(next, n.substring(6)).toPath());
             }
-        } catch (IOException | RuntimeException e) {
+            if (!marked) throw new IOException("That file is not a Grimore backup.");
+            if (!complete) throw new IOException("That backup is incomplete, so nothing was changed.");
+            File[] files = next.listFiles();
+            if (files != null) for (File f : files) {
+                if (f.getName().endsWith(".text")) continue;
+                File to = in(media, f.getName());
+                if (!to.exists()) Files.move(f.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            }
+            setIncoming(text);
+        } catch (JSONException | RuntimeException e) {
+            throw new IOException("The backup could not be read.", e);
+        } finally {
             deleteTree(next);
-            throw new IOException("The backup could not be read", e);
         }
-        if (!marked) {
-            deleteTree(next);
-            throw new IOException("That file is not a Grimore backup");
-        }
-        if (!complete) {
-            deleteTree(next);
-            throw new IOException("That backup is incomplete, so nothing was changed");
-        }
-        if (!new File(next, "ready").createNewFile()) throw new IOException("Could not finish the restore");
-        recover();
     }
 
-    /** Finishes a restore, including one that was cut short after it had been fully unpacked. */
+    /** Finishes a restore that version 1.0 had fully unpacked but not yet put in place. */
     private void recover() {
         File next = new File(root, "restore");
         if (!next.exists()) return;

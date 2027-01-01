@@ -32,22 +32,98 @@ function openLock() {
     draw(); return root;
   } });
 }
+
+// ---- Backup. Works the way Video a Day does: a weekly copy to a folder, or one file when you want it. ----
+const untouched = x => x.starter && x.updated === x.created && !x.deleted && !x.star;
+const isFresh = () => LISTS.every(l => Store.data[l].every(untouched)) && !Object.keys(Store.tarot).length && !Object.keys(Store.practice).length;
+/**
+ * Adds what a backup has and this grimoire does not. Anything already written here is left alone.
+ * With `dry`, changes nothing and only counts. Returns null when the backup cannot be read.
+ */
+function mergeBackup(dry) {
+  let inc;
+  try { const raw = JSON.parse(Native.incoming()); inc = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.replace('.json', ''), JSON.parse(v)])); if (!Array.isArray(inc.spells)) return null; } catch (e) { return null; }
+  const fresh = isFresh(), next = {}; let added = 0, lost = 0;
+  for (const l of LISTS) {
+    const here = new Map(Store.data[l].map(x => [x.id, x])), out = fresh ? [] : [...Store.data[l]];
+    for (const x of Array.isArray(inc[l]) ? inc[l] : []) {
+      const mine = here.get(x.id), news = !mine || (untouched(mine) && !untouched(x));
+      if (!news && !fresh) continue;
+      if (!dry && (x.files || []).some(f => !Native.hasMedia(f))) { lost++; continue; }
+      if (mine && !fresh) out[out.indexOf(mine)] = x; else out.push(x);
+      if (news && !x.deleted && !untouched(x)) added++;
+    }
+    next[l] = out;
+  }
+  for (const k of ['tarot', 'practice']) { next[k] = { ...inc[k], ...Store[k] }; added += Object.keys(next[k]).length - Object.keys(Store[k]).length; }
+  if (!dry) {
+    for (const l of LISTS) Store.data[l] = next[l];
+    Store.tarot = next.tarot; Store.practice = next.practice;
+    if (fresh && inc.settings) Store.settings = { ...DEFAULTS, ...inc.settings };
+    // Settings go last. They say which starter entries have been added, so the lists must be safe first.
+    if (![...LISTS, 'tarot', 'practice', 'settings'].every(n => Store.write(n))) return null;
+    Native.clearIncoming();
+  }
+  return { added, lost };
+}
+function busy(text) {
+  const label = h('div', {}, text), el = h('div', { class: 'shade dim', id: 'busy' }, h('section', { class: 'win', role: 'status' }, h('div', { class: 'title' }, h('span', { class: 'name' }, 'Backup')), h('div', { class: 'dlg' }, h('div', { class: 'msg', style: 'margin:0' }, pic('disk', 38), label))));
+  const step = e => { label.textContent = `${text} ${e.detail}`; };
+  phone.addEventListener('backupstep', step); $('layer').append(el);
+  return () => { phone.removeEventListener('backupstep', step); el.remove(); };
+}
+async function waitBusy(text, run, ...types) { const done = busy(text), p = waitFor(...types, 'error', 'cancelled'); run(); const r = await p; done(); return r; }
+/** Puts a backup that has just been read into the grimoire, then starts the app again so every window is up to date. */
+function finishRestore() {
+  const r = mergeBackup(false);
+  if (!r) return msgBox({ icon: 'error', title: 'Restore', text: 'That backup could not be read, so nothing was changed.' });
+  const n = plural(r.added, 'entry');
+  sessionStorage.setItem('restored', (r.added ? `${n} restored.` : 'Everything in that backup is already in your grimoire.') + (r.lost ? ` ${r.lost} of your photos, drawings or recordings could not be brought back, because the copy is missing or damaged.` : ''));
+  Store.timers = {}; location.reload();
+}
+async function folderBackup() {
+  Store.flush();
+  const r = await waitBusy('Backing up', () => Native.backupNow(), 'backedup', 'backupfail');
+  if (r.type === 'backedup') msgBox({ icon: 'disk', title: 'Backup', text: +r.detail ? `Backup finished. ${plural(+r.detail, 'new file')} copied, along with everything you have written.` : 'Backup finished. Everything you have written is saved, and there were no new photos, drawings or recordings.' });
+  else if (r.type === 'backupfail') msgBox({ icon: 'error', title: 'Backup', text: JSON.parse(Native.backupInfo()).note || 'A backup is already running.' });
+}
+async function folderRestore() { Store.flush(); const r = await waitBusy('Restoring', () => Native.readFolder(true), 'incoming', 'nobackup'); if (r.type === 'incoming') finishRestore(); if (r.type === 'nobackup') msgBox({ title: 'Restore', text: 'There is no Grimore backup in that folder.' }); }
+async function chooseFolder() {
+  const p = waitFor('folder', 'error', 'cancelled'); Native.chooseFolder();
+  if ((await p).type !== 'folder') return;
+  const r = await waitBusy('Checking the folder', () => Native.readFolder(false), 'incoming', 'nobackup');
+  const m = r.type === 'incoming' ? mergeBackup(true) : null; Native.clearIncoming();
+  if (m && m.added) {
+    if (await msgBox({ icon: 'disk', title: 'Backup', text: `This folder already has a Grimore backup, with ${plural(m.added, 'entry')} that this phone does not have. Bring back what is missing?`, buttons: [['Bring back', true, true], ['Not now', null]] })) await folderRestore();
+  } else if (r.type !== 'error' && !isFresh()) await folderBackup();
+}
 function openBackup() {
-  WM.open({ id: 'backup', title: 'Backup and restore', icon: 'disk', w: 30, h: 36, build: () => {
-    const last = h('p', { style: 'color:var(--hi);margin:.6rem 0' }), say = () => { last.textContent = Store.settings.backup ? 'Last backup: ' + fmtDate(Store.settings.backup) : 'You have not made a backup yet.'; };
-    say();
-    return h('div', { class: 'scroll pad' },
-      h('fieldset', {}, h('legend', {}, 'Make a backup'), h('p', {}, 'Your grimoire lives only on this phone. If the phone is lost, or the app is uninstalled, everything in it goes too. A backup is one file holding all of it, and you choose where it is kept.'), last,
-        h('button', { class: 'btn main', onclick: async () => {
-          Store.flush(); const p = waitFor('exported', 'error', 'cancelled'), d = new Date(); Native.exportBackup(`Grimore backup ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.zip`);
-          const r = await p; if (r.type === 'exported') { Store.set('backup', Date.now()); say(); msgBox({ title: 'Backup', text: 'Your backup is saved. It is not locked, so keep it somewhere private.' }); }
-        } }, 'Save a backup file')),
-      h('fieldset', {}, h('legend', {}, 'Restore'), h('p', { style: 'margin-bottom:.7rem' }, 'Restoring replaces everything in the app now with what is in the backup.'),
-        h('button', { class: 'btn', onclick: async () => {
-          if (!await msgBox({ icon: 'warn', title: 'Restore', text: 'Replace everything in Grimore now with a backup? Anything newer than the backup will be lost.', buttons: [['Choose backup', true, true], ['Cancel', null]] })) return;
-          Store.flush(); const p = waitFor('imported', 'error', 'cancelled'); Native.importBackup();
-          if ((await p).type === 'imported') { Store.timers = {}; Store.write = () => true; location.reload(); }
-        } }, 'Restore from a file')));
+  WM.open({ id: 'backup', title: 'Backup and restore', icon: 'disk', w: 32, h: 42, build: () => {
+    const root = h('div', { class: 'scroll pad' }), dim = t => h('p', { style: 'color:var(--dim);margin-bottom:.7rem' }, t);
+    const act = f => async () => { await f(); draw(); };
+    const draw = () => {
+      const b = JSON.parse(Native.backupInfo());
+      fill(root,
+        h('fieldset', {}, h('legend', {}, 'Weekly backup'), !b.on ? [
+          dim('Copies everything you have written, and any new photos, drawings and recordings, to a folder you choose, once a week. The copies do not show up in your gallery.'),
+          dim('A folder on this phone does not help if the phone is lost, so a USB drive is best.'),
+          h('button', { class: 'btn main', onclick: act(chooseFolder) }, 'Choose a folder'),
+        ] : [
+          h('b', {}, b.at ? `Last backup: ${fmtDate(b.at)}, ${fmtTime(b.at)}` : 'Not backed up yet'),
+          dim('Folder: ' + b.folder), b.phone && dim('This folder is on the phone, so it does not help if the phone is lost. A USB drive is safer.'),
+          b.note && h('div', { class: 'note', style: 'margin-bottom:.8rem' }, pic('warn', 20), h('div', {}, b.note)),
+          h('button', { class: 'btn main', style: 'width:100%;margin-bottom:.5rem', onclick: act(folderBackup) }, 'Back up now'),
+          h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: act(folderRestore) }, 'Bring back'), h('button', { class: 'btn', onclick: act(chooseFolder) }, 'Change folder'),
+            h('button', { class: 'btn', onclick: act(async () => { if (await msgBox({ icon: 'warn', title: 'Weekly backup', text: 'Stop the weekly backup? The copy already in the folder stays there.', buttons: [['Turn off', true, true], ['Cancel', null]] })) Native.forgetFolder(); }) }, 'Turn off')),
+        ]),
+        h('fieldset', {}, h('legend', {}, 'Backup file'), dim('Puts everything in one file that you can keep somewhere safe.'),
+          h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: act(async () => {
+            Store.flush(); const d = new Date(), name = `Grimore backup ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.zip`;
+            const r = await waitBusy('Backing up', () => Native.exportBackup(name), 'exported'); if (r.type === 'exported') msgBox({ icon: 'disk', title: 'Backup', text: 'Backup finished. It has everything in your grimoire.' });
+          }) }, 'Back up'), h('button', { class: 'btn', onclick: act(async () => { Store.flush(); const r = await waitBusy('Restoring', () => Native.importBackup(), 'incoming'); if (r.type === 'incoming') finishRestore(); }) }, 'Restore'))),
+        dim('Restoring adds what is missing and leaves what is already here alone. Backups are not locked, so keep them somewhere private.'));
+    };
+    draw(); return root;
   } });
 }
 function openHelp() {
@@ -58,6 +134,6 @@ function openHelp() {
     T('Writing', 'Everything saves as you type. The starter spells and ingredients are yours to edit or delete, and a star marks your favorites.'),
     T('S Pen', 'Press harder for a thicker line, and hold the pen\'s button to erase. Once Grimore sees the pen, it ignores your hand on drawing pages. You can switch that off on the page.'),
     T('Learning sigils', 'Sigil School explains how sigils work and lets you trace runes, planets and symbols for a score. The Sigil Generator shows each step it takes, and "Draw over it" puts the result under your own pen.'),
-    T('Privacy', 'Grimore has no internet permission, so it cannot send your writing anywhere. Make a backup now and then from Control Panel.'),
-    T('About', 'Version 1.0. Tarot pictures are the original 1909 Rider-Waite-Smith deck by Pamela Colman Smith, scanned by Holly Voley, via Taro\'s Tarot. The interface font is Wine Tahoma, used under the LGPL.')) });
+    T('Privacy', 'Grimore has no internet permission, so it cannot send your writing anywhere. Turn on the weekly backup in Control Panel, so that losing the phone does not lose your grimoire.'),
+    T('About', 'Version 1.1. Tarot pictures are the original 1909 Rider-Waite-Smith deck by Pamela Colman Smith, scanned by Holly Voley, via Taro\'s Tarot. The interface font is Wine Tahoma, used under the LGPL.')) });
 }
