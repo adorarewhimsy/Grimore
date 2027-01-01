@@ -66,6 +66,9 @@ final class Vault {
             z.closeEntry();
             addDir(z, data, "data/");
             addDir(z, media, "media/");
+            // Written last, so that a backup that was cut short can be recognized and refused.
+            z.putNextEntry(new ZipEntry("complete.txt"));
+            z.closeEntry();
         }
     }
 
@@ -88,11 +91,12 @@ final class Vault {
         File nextMedia = new File(next, "media");
         nextData.mkdirs();
         nextMedia.mkdirs();
-        boolean marked = false;
+        boolean marked = false, complete = false;
         try (ZipInputStream z = new ZipInputStream(in)) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 String n = e.getName();
                 if (n.equals("grimore-backup.txt")) { marked = true; continue; }
+                if (n.equals("complete.txt")) { complete = true; continue; }
                 File target;
                 if (n.startsWith("data/")) target = in(nextData, n.substring(5));
                 else if (n.startsWith("media/")) target = in(nextMedia, n.substring(6));
@@ -106,6 +110,10 @@ final class Vault {
         if (!marked) {
             deleteTree(next);
             throw new IOException("That file is not a Grimore backup");
+        }
+        if (!complete) {
+            deleteTree(next);
+            throw new IOException("That backup is incomplete, so nothing was changed");
         }
         if (!new File(next, "ready").createNewFile()) throw new IOException("Could not finish the restore");
         recover();
