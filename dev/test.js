@@ -3,7 +3,7 @@ const { launch } = require('./harness.js'); const assert = require('assert');
 const tests = {
   async 'starter entries load, search and link'({ page }) {
     await page.evaluate(() => openLibrary('spells'));
-    assert.equal(await page.locator('.win .row').count(), 60);
+    assert.equal(await page.locator('.win .row').count(), 110);
     await page.fill('[aria-label="Search Spellbook"]', 'salt thresh'); assert.ok(await page.locator('.win .row').count() < 4);
     await page.click('.win .row:has-text("Salt Threshold Ward")'); await page.click('text=Rosemary, dried');
     assert.ok(await page.locator('.win h1:text-is("Rosemary")').isVisible());
@@ -17,8 +17,8 @@ const tests = {
     await page.click('.tool:has-text("Cast it")'); await page.fill('.f:has-text("What happened") textarea', 'It went well'); await page.waitForTimeout(500);
     assert.ok((await page.evaluate(() => __files['journal.json'])).includes('It went well'));
     await page.evaluate(() => WM.close(WM.active)); await page.waitForTimeout(100); assert.ok(await page.locator('h2:text-is("Cast once")').isVisible());
-    await page.click('.win:not(.off) [aria-label="Move to Recycle Bin"]'); await page.waitForTimeout(150); assert.equal(await page.evaluate(() => Store.live('spells').length), 60);
-    await page.evaluate(() => openBin()); await page.click('text=Restore'); await page.waitForTimeout(100); assert.equal(await page.evaluate(() => Store.live('spells').length), 61);
+    await page.click('.win:not(.off) [aria-label="Move to Recycle Bin"]'); await page.waitForTimeout(150); assert.equal(await page.evaluate(() => Store.live('spells').length), 110);
+    await page.evaluate(() => openBin()); await page.click('text=Restore'); await page.waitForTimeout(100); assert.equal(await page.evaluate(() => Store.live('spells').length), 111);
   },
   async 'an empty new entry leaves nothing behind'({ page }) { await page.evaluate(() => openEntry('journal', newEntry('journal'), true)); await page.evaluate(() => goBack_()); await page.waitForTimeout(450); assert.equal(await page.evaluate(() => Store.data.journal.length), 1); },
   async 'windows drag, resize, maximize, minimize and close with Back'({ page }) {
@@ -86,7 +86,7 @@ const tests = {
     await page.evaluate(() => Store.trash('photos', Store.data.photos[0])); await page.waitForTimeout(100); assert.equal(await page.locator('.win:not(.off) .thumb').count(), 0);
   },
   async 'moon, settings, search, backup and lock windows work'({ page }) {
-    await page.evaluate(() => openMoon()); for (const t of ['Calendar', 'Phases', 'Year wheel']) { await page.click(`[role=tab]:has-text("${t}")`); assert.ok(!/undefined|\[object/.test(await page.locator('.win').innerText())); await page.screenshot({ path: `/tmp/p/t-${t.split(' ')[0]}.png` }); }
+    await page.evaluate(() => openMoon()); for (const t of ['Calendar', 'Phases']) { await page.click(`[role=tab]:has-text("${t}")`); assert.ok(!/undefined|\[object/.test(await page.locator('.win').innerText())); await page.screenshot({ path: `/tmp/p/t-${t.split(' ')[0]}.png` }); }
     await page.evaluate(() => { Store.set('south', true); openDisplay(); }); await page.click('.swatch:has-text("Blood Red")'); await page.selectOption('[aria-label=Size]', '1.27'); await page.click('.walls button:has-text("Rune circle")'); assert.equal(await page.evaluate(() => document.body.dataset.theme), 'red');
     await page.evaluate(() => openSearch()); await page.fill('[aria-label="Search everything"]', 'moon'); assert.ok(await page.locator('.win:not(.off) .group').count() >= 3);
     await page.evaluate(() => openBackup()); await page.click('.btn:text-is("Back up")'); await page.click('.dlg .btn.main'); assert.ok((await page.evaluate(() => __calls.map(c => c[0]))).includes('export')); await page.screenshot({ path: '/tmp/p/t-backup0.png' });
@@ -103,10 +103,47 @@ const tests = {
       const r = await a.page.evaluate(() => { openLibrary('crystals'); return { i: JSON.parse(__files['ingredients.json']), s: JSON.parse(__files['spells.json']), p: JSON.parse(__files['paths.json']), set: JSON.parse(__files['settings.json']), crystals: rowsOf('crystals').map(x => x.id), herbs: rowsOf('ingredients').length, j: __files['journal.json'] }; });
       assert.deepEqual(r.i.slice(0, 2), old.slice(0, 2)); assert.deepEqual({ ...r.i[2], swap: undefined }, { ...old[2], swap: undefined }); assert.ok(r.i[2].swap.includes('Sodalite')); assert.equal(r.i[3].uses, 'edited'); assert.ok(r.i[3].star && r.i[3].swap);
       assert.ok(r.crystals.includes('mine') && r.crystals.includes('i22') && !r.crystals.includes('i0')); assert.equal(r.i.length, 4 + 146 - from - (step === 1 ? 1 : 0)); assert.equal(r.crystals.length + r.herbs, r.i.length - 1);
-      assert.deepEqual(r.s.slice(0, 2), spells); assert.equal(r.s.length, 2 + 33 - 1); assert.equal(r.p.length, 104); assert.equal(r.j, undefined); assert.equal(r.set.seeded, 3); assert.equal(r.set.theme, 'red');
+      assert.deepEqual(r.s.slice(0, 2), spells); assert.equal(r.s.length, 2 + 33 - 1 + 50); assert.equal(r.p.length, 104); assert.equal(r.j, undefined); assert.equal(r.set.seeded, 4); assert.equal(r.set.theme, 'red');
       assert.equal(new Set(r.i.map(x => x.id)).size, r.i.length); assert.ok(await a.page.locator('.win .row:has-text("fluorite") img').isVisible());
       const again = await a.page.evaluate(() => { const n = Object.values(Store.data).map(l => l.length).join(); seedOnce(); return n === Object.values(Store.data).map(l => l.length).join(); }); assert.ok(again); assert.deepEqual(a.errors, []); await a.browser.close();
     }
+  },
+  async 'updating from 1.2 only adds the festival spells'() {
+    const a = await launch({ files: { 'settings.json': '{"seeded":3,"wall":"cave","remind":true,"remindWhen":"both"}', 'spells.json': '[{"id":"s0","title":"Mine","updated":9},{"id":"q","title":"yule log wish","steps":"my way"}]', 'paths.json': '[{"id":"p3","title":"Kept","path":"Greek","kind":"God"}]', 'ingredients.json': '[{"id":"i2","title":"Mugwort","kind":"Herb","swap":"","star":true}]' } });
+    const r = await a.page.evaluate(() => ({ s: JSON.parse(__files['spells.json']), p: Store.data.paths.length, i: Store.data.ingredients.length, set: Store.settings, ahead: festAhead(), at: spellNamed('Yule Log Wish').steps, scene: !!document.querySelector('#wall svg') }));
+    assert.equal(r.s.length, 51); assert.equal(r.s[0].title, 'Mine'); assert.equal(r.s[2].id, 's60'); assert.equal(r.at, 'my way'); assert.equal(r.p, 1); assert.equal(r.i, 1); assert.equal(r.set.seeded, 4); assert.equal(r.set.wall, 'cave'); assert.ok(r.set.season && r.scene); assert.deepEqual(r.ahead, [1, 0]); assert.deepEqual(a.errors, []); await a.browser.close();
+  },
+  async 'festivals fall on the right days'({ page }) {
+    const r = await page.evaluate(() => { const d = (id, y) => { const t = new Date(festAt(festivalBy(id), y).at); return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; };
+      const bad = []; for (const f of FESTIVALS) for (let y = 2024; y < 2045; y++) { const a = festAt(f, y), b = festAt(f, y + 1), n = (b.at - a.at) / 864e5; if (!(n > 325 && n < 400) || a.end < a.at - 43200000) bad.push(f.id + y); } for (const f of FESTIVALS) for (let i = 0; i < 400; i += 9) { const t = Date.now() + i * 864e5, o = festNext(f, t); if (dayStart(o.end) < dayStart(t) || dayStart(festAt(f, o.year - 1).end) >= dayStart(t)) bad.push(f.id + '+' + i); }
+      return { bad, e: [2025, 2026, 2027, 2028, 2038].map(y => d('easter', y)), adv: d('advent', 2027), lent: d('lent', 2027), pen: d('pentecost', 2027), win: [2023, 2027].map(y => d('winternights', y)), tho: d('thorri', 2027), sig: d('sigrblot', 2027), cats: FESTIVALS.every(f => f.spells.every(spellNamed) && f.needs.every(ingredientFor) && WHEEL_ART[f.art]), seasons: [[0, 15], [0, 25], [2, 15], [5, 1], [6, 23], [10, 9], [11, 12]].map(([m, n]) => seasonNow(+new Date(2027, m, n, 12))) }; });
+    assert.deepEqual(r.bad, []); assert.deepEqual(r.e, ['2025-4-20', '2026-4-5', '2027-3-28', '2028-4-16', '2038-4-25']); assert.equal(r.adv, '2027-11-28'); assert.equal(r.lent, '2027-2-10'); assert.equal(r.pen, '2027-5-16'); assert.deepEqual(r.win, ['2023-10-28', '2027-10-23']); assert.equal(r.tho, '2027-1-22'); assert.equal(r.sig, '2027-4-22'); assert.ok(r.cats); assert.deepEqual(r.seasons, ['Yule', 'Imbolc', 'Ostara', 'Beltane', 'Lughnasadh', 'Samhain', 'Yule']);
+  },
+  async 'the wheel spins, settles on a festival and opens one'({ page }) {
+    await page.evaluate(() => openWheel()); await page.waitForTimeout(300); const name = () => page.locator('.festcard h1').textContent(), first = await name();
+    await page.click('[aria-label="Later festival"]'); await page.waitForTimeout(600); const second = await name(); assert.notEqual(first, second); await page.click('[aria-label="Earlier festival"]'); await page.waitForTimeout(600); assert.equal(await name(), first);
+    const b = await page.locator('.yearwheel > svg').boundingBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = b.width * .35; await page.mouse.move(cx, cy - r); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(cx - r * Math.sin(i * .2), cy - r * Math.cos(i * .2)); await page.waitForTimeout(150); await page.mouse.up(); await page.waitForTimeout(700);
+    const turn = +(await page.locator('.rotor').getAttribute('transform')).match(/rotate\((-?[\d.]+)/)[1]; assert.ok(Math.abs(turn / 45 - Math.round(turn / 45)) < .01, 'settled at ' + turn); assert.notEqual(await name(), first); assert.equal(await page.locator('.win').count(), 1);
+    for (const w of ['Christian', 'Greek', 'Norse', 'Classic eight']) { await page.click(`[role=tab]:has-text("${w}")`); await page.waitForTimeout(60); assert.ok(!/undefined|NaN/.test(await page.locator('.win').innerHTML())); }
+    await page.mouse.click(cx, cy - r); await page.waitForTimeout(500); assert.ok(await page.locator('.festhead h1').isVisible()); assert.equal(await page.locator('.festhead h1').textContent(), first);
+    await page.evaluate(() => { for (const f of FESTIVALS) { openFestival(f); const w = WM.active; for (const t of ['about', 'do', 'list', 'notes']) { w.tabs.show(t); if (/undefined|\[object|NaN|Invalid/.test(w.el.textContent) || w.tabs.querySelector('.scroll').textContent.length < 90) throw new Error(f.id + t); } WM.close(w); } });
+  },
+  async 'festival lists, supplies and yearly notes are kept'({ page }) {
+    await page.evaluate(() => openFestival(festivalBy('samhain'), 'list')); await page.click('text=Carve the lantern'); await page.click('text=Add something'); await page.fill('.dlg input', 'Call Gran'); await page.click('.dlg .btn.main'); await page.click('.check:has-text("Call Gran")'); await page.click('[aria-label="I have Apple"]'); await page.waitForTimeout(450);
+    const y = await page.evaluate(() => festFocus(festivalBy('samhain')).year), w = JSON.parse(await page.evaluate(() => __files['wheel.json'])); assert.deepEqual(w, { ['samhain:' + y]: ['Carve the lantern', 'Call Gran'], samhain: { tasks: ['Call Gran'] } }); assert.ok(await page.evaluate(() => ingredientFor('Apple').star && !isFresh()));
+    await page.click('[role=tab]:has-text("My notes")'); await page.fill('[placeholder^="Your own customs"]', 'Always soup'); await page.click('text=Add photo, voice or drawing'); await page.click('text=Record a voice note'); await page.click('.btn.rec'); await page.waitForTimeout(400); await page.click('.btn.rec'); await page.waitForTimeout(400);
+    await page.evaluate(() => { Store.data.journal.push({ id: 'old', title: 'Samhain before', kind: 'Festival', fest: 'samhain', year: 2025, when: +new Date(2025, 9, 31), body: 'It rained', attach: [] }); Store.changed(); WM.closeId('voice'); }); await page.waitForTimeout(450);
+    const j = (await page.evaluate(() => JSON.parse(__files['journal.json']))).find(x => x.fest && x.id !== 'old'); assert.equal(j.year, y); assert.equal(j.attach[0].t, 'voice'); assert.ok(!j.isNew); assert.equal(await page.locator('.yearnote').count(), 2); assert.ok(await page.locator('h2:has-text("October 31, 2025")').isVisible()); assert.equal(await page.evaluate(() => JSON.parse(__files['wheel.json']).samhain.mine), 'Always soup');
+    await page.click('.btn:text-is("Write a note")'); await page.fill('.f:has-text("What happened") textarea', 'Quiet night'); await page.waitForTimeout(450); assert.equal(await page.evaluate(() => Store.live('journal').filter(x => x.fest === 'samhain').length), 3);
+    const m = await page.evaluate(() => { window.__incoming = JSON.stringify({ 'spells.json': '[]', 'wheel.json': '{"yule":{"mine":"x"},"samhain":{"mine":"older"}}' }); mergeBackup(false); return Store.wheel; }); assert.equal(m.yule.mine, 'x'); assert.equal(m.samhain.mine, 'Always soup');
+  },
+  async 'festival reminders follow the chosen wheels and days ahead'({ page }) {
+    await page.evaluate(() => { __notify = { can: true, allowed: true, widget: true }; Store.set('remind', true); openReminders(); });
+    await page.click('.check:has-text("Greek")'); await page.click('.check:has-text("A week before")'); await page.click('.check:has-text("Three days before")'); await page.selectOption('[aria-label="Remind me"]', 'before'); await page.waitForTimeout(800);
+    const r = await page.evaluate(() => ({ al: __almanac.alerts, ahead: Store.settings.remindAhead, sam: festNext(festivalBy('samhain')).at, kinds: [...new Set(__almanac.marks.map(m => m[2]))].sort() })), s = r.al.filter(x => x.title.startsWith('Samhain'));
+    assert.deepEqual(r.ahead, [7, 3, 0]); assert.deepEqual(r.kinds, ['feast', 'full', 'new', 'sabbat']); assert.deepEqual(s.map(x => x.title), ['Samhain in a week', 'Samhain in 3 days', 'Samhain today']); assert.equal(Math.round((r.sam - s[0].at) / 864e5), 7); assert.ok(s[0].text.startsWith('To get ready: Find photos')); assert.equal(s[0].open, 'fest:samhain'); assert.ok(r.al.some(x => x.title.startsWith('Anthesteria')) && !r.al.some(x => /^(Easter|Jol)/.test(x.title))); assert.ok(r.al.some(x => x.title === 'Full Moon tomorrow') && !r.al.some(x => x.title === 'Full Moon today'));
+    await page.evaluate(() => { __target = 'fest:jol'; fromNative('open', ''); }); assert.equal(await page.locator('.festhead h1').textContent(), 'Jol');
+    await page.evaluate(() => openDisplay()); await page.click('.check:has-text("Change with the Wheel")'); assert.equal(await page.evaluate(() => Store.settings.season), false); await page.click('.walls button:has-text("Crystal cave")'); await page.click('.check:has-text("Change with the Wheel")'); assert.deepEqual(await page.evaluate(() => [Store.settings.season, Store.settings.wall]), [true, 'cave']);
   },
   async 'every picture, substitute and credit is in place'({ page }) {
     const r = await page.evaluate(async () => { const bad = []; for (const [t] of SEED_INGR) { const i = new Image(); i.src = `pics/${slug(t)}.webp`; await i.decode().catch(() => bad.push(t)); for (const s of (SWAPS[t] || 'none').split(', ')) { const hit = ingredientFor(s); if (!hit || hit.title !== s) bad.push(t + ': ' + s); } } for (const [t] of PIC_CREDITS) if (!SEED_INGR.some(x => x[0] === t)) bad.push(t); return bad; }); assert.deepEqual(r, []);
@@ -120,7 +157,7 @@ const tests = {
     assert.deepEqual(r, ['2:Salt', 0, 1, 0, 0, '2:Clover', 0, 0, 0, '2:White candle', 0, 0, 0, '2:Mandrake'].map(String));
     await page.evaluate(() => { Store.data.ingredients.forEach(x => { x.star = false; }); openShelf(); }); await page.fill('[aria-label="Search supplies"]', 'black tourm'); await page.click('[aria-label="I have Black tourmaline"]'); await page.waitForTimeout(450);
     assert.ok((await page.evaluate(() => __files['ingredients.json'])).includes('"star":true')); assert.ok(await page.locator('.status:has-text("You have 1 of 146")').isVisible());
-    await page.click('[role=tab]:has-text("Spells I can do")'); assert.ok(await page.locator('.group:has-text("Ready to cast")').isVisible()); await page.evaluate(() => openLibrary('spells', READY)); const n = await page.locator('.win:not(.off) .row').count(); assert.ok(n > 3 && n < 60);
+    await page.click('[role=tab]:has-text("Spells I can do")'); assert.ok(await page.locator('.group:has-text("Ready to cast")').isVisible()); await page.evaluate(() => openLibrary('spells', READY)); const n = await page.locator('.win:not(.off) .row').count(); assert.ok(n > 3 && n < 110);
   },
   async 'deities and paths open, and new pages can be added'({ page }) {
     await page.evaluate(() => openLibrary('paths')); assert.equal(await page.locator('.win .row').count(), 104); assert.equal(await page.locator('.win .row').first().locator('b').textContent(), 'About Wicca and modern witchcraft');
@@ -167,7 +204,7 @@ const tests = {
       const s = Store.data.spells, out = { dry, same, res, again, n: s.length, a: s[0].notes, b: s[1].notes, theme: Store.settings.theme, lists: Object.keys(Store.data) };
       const kept = JSON.stringify(Store.data); out.bad = ['', '{', '{}', '{"spells.json":"[{"}'].map(t => { window.__incoming = t; return mergeBackup(false); }); out.safe = kept === JSON.stringify(Store.data); return out;
     });
-    assert.ok(r.same); assert.equal(r.n, 61); assert.equal(r.a, 'written here'); assert.equal(r.b, 'from backup'); assert.notEqual(r.theme, 'green'); assert.equal(r.res.added, 2); assert.equal(r.res.lost, 1); assert.equal(r.again.added, 1); assert.deepEqual(r.bad, [null, null, null, null]); assert.ok(r.safe);
+    assert.ok(r.same); assert.equal(r.n, 111); assert.equal(r.a, 'written here'); assert.equal(r.b, 'from backup'); assert.notEqual(r.theme, 'green'); assert.equal(r.res.added, 2); assert.equal(r.res.lost, 1); assert.equal(r.again.added, 1); assert.deepEqual(r.bad, [null, null, null, null]); assert.ok(r.safe);
     const a = await launch(); assert.equal(await a.page.evaluate(() => { window.__incoming = JSON.stringify({ 'spells.json': '[{"id":"n1","title":"My own","created":1,"updated":2}]' }); mergeBackup(false); return Store.data.paths.length; }), 104); await a.browser.close();
   },
   async 'a new phone is offered the backup in the folder and gets all of it'({ page }) {

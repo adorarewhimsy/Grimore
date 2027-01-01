@@ -9,7 +9,7 @@ function openDisplay() {
     const root = h('div', { class: 'scroll pad' }), S = Store.settings;
     const draw = () => fill(root, 
       h('fieldset', {}, h('legend', {}, 'Theme color'), h('div', { class: 'swatches' }, THEMES.map(([k, n]) => h('button', { class: 'swatch' + (S.theme === k ? ' on' : ''), 'data-theme': k, 'aria-pressed': S.theme === k, onclick: () => { Store.set('theme', k); applyLook(); shareAlmanac(); draw(); } }, h('div', { class: 'mini' }), n)))),
-      h('fieldset', {}, h('legend', {}, 'Wallpaper'), h('div', { class: 'walls' }, Object.entries(WALLS).map(([k, n]) => h('button', { class: S.wall === k ? 'on' : '', 'aria-pressed': S.wall === k, onclick: () => { Store.set('wall', k); wallpaper(); draw(); } }, h('div', { html: scene(k, 'p-' + k + '-') }), n))), h('p', { style: 'color:var(--dim);margin-top:.5rem' }, 'To use your own picture, open it in My Pictures and tap Wallpaper. The moon in these pictures always shows the real phase.')),
+      h('fieldset', {}, h('legend', {}, 'Wallpaper'), check(`Change with the Wheel of the Year (now ${seasonNow()})`, S.season, v => { Store.set('season', v); wallpaper(); draw(); }), h('div', { class: 'walls' }, Object.entries(WALLS).map(([k, n]) => h('button', { class: !S.season && S.wall === k ? 'on' : '', 'aria-pressed': !S.season && S.wall === k, onclick: () => { Store.set('season', false); Store.set('wall', k); wallpaper(); draw(); } }, h('div', { html: scene(k, 'p-' + k + '-') }), n))), h('p', { style: 'color:var(--dim);margin-top:.5rem' }, 'To use your own picture, open it in My Pictures and tap Wallpaper. The moon in these pictures always shows the real phase.')),
       h('fieldset', {}, h('legend', {}, 'Text and icon size'), combo([['0.9', 'Small'], ['1', 'Normal'], ['1.13', 'Large'], ['1.27', 'Extra large']], String(S.size), v => { Store.set('size', +v); applyLook(); layout(); }, 'Size')),
       h('button', { class: 'btn', onclick: () => { Store.set('places', {}); desktopIcons(); } }, 'Line up desktop icons'));
     draw(); return root;
@@ -40,7 +40,7 @@ function openLock() {
 
 // ---- Backup. Works the way Video a Day does: a weekly copy to a folder, or one file when you want it. ----
 const untouched = x => x.starter && x.updated === x.created && !x.deleted && !x.star;
-const isFresh = () => LISTS.every(l => Store.data[l].every(untouched)) && !Object.keys(Store.tarot).length && !Object.keys(Store.practice).length;
+const isFresh = () => LISTS.every(l => Store.data[l].every(untouched)) && !Object.keys(Store.tarot).length && !Object.keys(Store.practice).length && !Object.keys(Store.wheel).length;
 /**
  * Adds what a backup has and this grimoire does not. Anything already written here is left alone.
  * With `dry`, changes nothing and only counts. Returns null when the backup cannot be read.
@@ -60,13 +60,13 @@ function mergeBackup(dry) {
     }
     next[l] = out;
   }
-  for (const k of ['tarot', 'practice']) { next[k] = { ...inc[k], ...Store[k] }; added += Object.keys(next[k]).length - Object.keys(Store[k]).length; }
+  for (const k of ['tarot', 'practice', 'wheel']) { next[k] = { ...inc[k], ...Store[k] }; added += Object.keys(next[k]).length - Object.keys(Store[k]).length; }
   if (!dry) {
     for (const l of LISTS) Store.data[l] = next[l];
-    Store.tarot = next.tarot; Store.practice = next.practice;
+    Store.tarot = next.tarot; Store.practice = next.practice; Store.wheel = next.wheel;
     if (fresh && inc.settings) Store.settings = { ...DEFAULTS, ...inc.settings };
     // Settings go last. They say which starter entries have been added, so the lists must be safe first.
-    if (![...LISTS, 'tarot', 'practice', 'settings'].every(n => Store.write(n))) return null;
+    if (![...LISTS, 'tarot', 'practice', 'wheel', 'settings'].every(n => Store.write(n))) return null;
     Native.clearIncoming();
   }
   return { added, lost };
@@ -139,11 +139,12 @@ function openHelp() {
     T('Writing', 'Everything saves as you type. The starter spells and ingredients are yours to edit or delete, and a star marks your favorites.'),
     T('Crystals and ingredients', 'Each one shows its uses, element, planet, substitutes and safety notes. Tap a picture to see it larger. Attach a photo of your own to replace it.'),
     T('My Supplies', 'Tick what you own. Grimore then shows which spells you can do now, which work with a substitute, and what is worth getting next.'),
-    T('Reminders and widget', 'Turn on notifications for full moons, new moons and sabbats in Control Panel. The home screen widget is there too.'),
+    T('Reminders and widget', 'Turn on notifications for moons and festivals in Control Panel. The home screen widget is there too.'),
+    T('Wheel of the Year', 'Spin the wheel and tap a festival. Each one has its history, traditions, spells, a to-do list and your own notes, kept year by year.'),
     T('S Pen', 'Press harder for a thicker line, and hold the pen\'s button to erase. Once Grimore sees the pen, it ignores your hand on drawing pages. You can switch that off on the page.'),
     T('Learning sigils', 'Sigil School explains how sigils work and lets you trace runes, planets and symbols for a score. The Sigil Generator shows each step it takes, and "Draw over it" puts the result under your own pen.'),
     T('Privacy', 'Grimore has no internet permission, so it cannot send your writing anywhere. Turn on the weekly backup in Control Panel, so that losing the phone does not lose your grimoire.'),
-    T('About', 'Version 1.2. Tarot pictures are the original 1909 Rider-Waite-Smith deck by Pamela Colman Smith, scanned by Holly Voley, via Taro\'s Tarot. The interface font is Wine Tahoma, used under the LGPL. Crystal photos are from the Smithsonian National Museum of Natural History, and plant photos are by contributors to iNaturalist. Other pictures, wallpapers and sounds were made for this app.'),
+    T('About', 'Version 1.3. Tarot pictures are the original 1909 Rider-Waite-Smith deck by Pamela Colman Smith, scanned by Holly Voley, via Taro\'s Tarot. The interface font is Wine Tahoma, used under the LGPL. Crystal photos are from the Smithsonian National Museum of Natural History, and plant photos are by contributors to iNaturalist. Other pictures, wallpapers and sounds were made for this app.'),
     h('button', { class: 'btn', style: 'margin:.6rem 0', onclick: openCredits }, 'Photo credits')) });
 }
 function openCredits() {

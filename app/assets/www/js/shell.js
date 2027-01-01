@@ -10,6 +10,7 @@ const APPS = {
   paths: ['Deities and Paths', 'temple', () => openLibrary('paths')],
   journal: ['Journal', 'journal', () => openLibrary('journal')],
   tarot: ['Tarot', 'tarot', () => openTarot()],
+  wheel: ['Wheel of the Year', 'wheel', () => openWheel()],
   moon: ['Moon Phases', 'moon', () => openMoon()],
   sigil: ['Sigil Generator', 'sigil', () => openSigils()],
   school: ['Sigil School', 'school', () => openSchool()],
@@ -21,11 +22,12 @@ const APPS = {
   bin: ['Recycle Bin', 'bin', () => openBin()],
   help: ['Help', 'help', () => openHelp()],
 };
-const ON_DESKTOP = ['spells', 'ingredients', 'crystals', 'shelf', 'paths', 'journal', 'tarot', 'moon', 'sigil', 'school', 'paint', 'pictures', 'voice', 'control', 'bin'];
+const ON_DESKTOP = ['spells', 'ingredients', 'crystals', 'shelf', 'paths', 'journal', 'tarot', 'wheel', 'moon', 'sigil', 'school', 'paint', 'pictures', 'voice', 'control', 'bin'];
 
 const WALLS = { hill: 'Midnight hill', stones: 'Standing stones', forest: 'Moonlit forest', aurora: 'Northern lights', sea: 'Silver sea', cave: 'Crystal cave', window: 'Witch\'s window', circle: 'Rune circle', plain: 'Plain' };
 function wallpaper() {
   const s = Store.settings, box = $('wall');
+  if (s.season) { box.innerHTML = scene('season'); return; }
   if (s.wall.startsWith('photo:')) {
     const p = Store.get('photos', s.wall.slice(6));
     if (p && !p.deleted) { fill(box, h('img', { src: media(p.files[0]), alt: '' })); return; }
@@ -34,7 +36,7 @@ function wallpaper() {
   box.innerHTML = scene(s.wall);
 }
 /** One wallpaper as a picture. `tag` keeps the parts of several pictures on one page from mixing. */
-function scene(name, tag = '') {
+function scene(name, tag = '', which) {
   const s = Store.settings, m = Moon.at(Date.now());
   let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const stars = Array.from({ length: 90 }, () => `<circle cx="${(r() * 400).toFixed()}" cy="${(r() * 520).toFixed()}" r="${(.4 + r() * 1.1).toFixed(1)}" opacity="${(.3 + r() * .7).toFixed(2)}"/>`).join('');
@@ -74,10 +76,11 @@ function scene(name, tag = '') {
       <circle cx="98" cy="520" r="120" fill="url(#w13)"/><circle cx="318" cy="535" r="95" fill="url(#w13)"/><path d="M30 590H370v26H30z" fill="url(#w14)"/><path d="M82 590v-58h32v58z" fill="#efe6cf"/><path d="M98 486q15 19 0 38-15-19 0-38z" fill="#ffd36b"/><path d="M306 590v-38h24v38z" style="fill:var(--a)"/><path d="M318 516q12 15 0 30-12-15 0-30z" fill="#ffd36b"/>
       <path d="M180 590q-22-3-22-25t14-27v-16h28v16q14 5 14 27t-22 25z" style="fill:var(--hi)" opacity=".55"/><path d="M168 522h36v-10h-36z" fill="#8a5a32"/><path d="M232 590q-4-34 14-40l-4-16 12 9 12-9-3 16q16 8 11 40zM274 586q20 0 16-24" fill="#040406" stroke="#040406" stroke-width="5" stroke-linecap="round"/><path d="M230 590h44" stroke="#040406" stroke-width="6"/>
       <g fill="#3f5b34">${[60, 120, 270, 335].map(x => `<path d="M${x} 92v40M${x} 130q-16 20-10 46 10-12 10-46M${x} 130q16 20 10 46-10-12-10-46M${x} 130q-4 34 0 58 4-24 0-58" stroke="#3f5b34" stroke-width="2"/>`).join('')}</g><path d="M0 92H400" stroke="#2b1a0e" stroke-width="7"/><rect y="616" width="400" height="184" fill="#08060a"/>`,
+    season: () => seasonScene(r, moonAt, stars, which),
     plain: () => '<rect width="400" height="800" style="fill:var(--c)"/><rect width="400" height="800" opacity=".45"/>',
   }[name] || null;
   const svg = `<svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art()}</svg>`;
-  return tag ? svg.replace(/(id="|url\(#)(w\d+)/g, `$1${tag}$2`) : svg;
+  return tag ? svg.replace(/(id="|url\(#)(w\d+x?)/g, `$1${tag}$2`) : svg;
 }
 
 function desktopIcons() {
@@ -117,7 +120,7 @@ function startMenu() {
   shade.append(h('div', { id: 'smenu' },
     h('header', {}, h('div', { class: 'pic', html: EMBLEM(40) }), h('div', {}, Store.settings.name || 'Grimore', h('div', { style: 'font-size:.84rem;font-weight:400' }, `${m.name}, moon in ${SIGNS[m.sign][0]}`))),
     h('div', { class: 'two' },
-      h('div', { class: 'l' }, ['spells', 'ingredients', 'crystals', 'paths', 'journal', 'tarot', 'sigil', 'moon'].map(k => b(k, 32)), h('hr'), h('button', { onclick: go(() => openEntry('journal', newEntry('journal'), true)) }, pic('journal', 32), 'Write in journal')),
+      h('div', { class: 'l' }, ['spells', 'ingredients', 'crystals', 'paths', 'journal', 'wheel', 'tarot', 'sigil', 'moon'].map(k => b(k, 32)), h('hr'), h('button', { onclick: go(() => openEntry('journal', newEntry('journal'), true)) }, pic('journal', 32), 'Write in journal')),
       h('div', { class: 'r' }, ['shelf', 'paint', 'pictures', 'voice', 'school'].map(k => b(k, 24)), h('hr'), ['search', 'control', 'bin', 'help'].map(k => b(k, 24)))),
     h('footer', {}, Native.lockEnabled() && h('button', { onclick: go(() => { Store.flush(); Native.lockNow(); }) }, pic('lock', 24), 'Lock'), h('button', { onclick: go(turnOff) }, pic('power', 24), 'Turn off'))));
   smenu = layer(shade, () => { smenu = null; $('start').classList.remove('on'); });

@@ -35,9 +35,9 @@ function waitFor(...types) {
 
 // ---- Saving ----
 const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings', 'paths'];
-const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true, tune: 'dream', saver: 'stars', saverWait: 2, remind: null, remindFull: true, remindNew: true, remindSabbat: true, remindWhen: 'day', remindHour: 9 };
+const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true, tune: 'dream', saver: 'stars', saverWait: 2, remind: null, remindFull: true, remindNew: true, remindSabbat: true, remindWhen: 'day', remindHour: 9, remindAhead: null, remindChristian: false, remindGreek: false, remindNorse: false, wheel: 'classic', midpoints: false, season: true };
 const Store = {
-  data: {}, settings: {}, tarot: {}, practice: {}, timers: {}, listeners: new Set(), broken: [],
+  data: {}, settings: {}, tarot: {}, practice: {}, wheel: {}, timers: {}, listeners: new Set(), broken: [],
   read(name, fallback) {
     const s = Native.getText(name + '.json');
     if (!s) return fallback;
@@ -48,6 +48,7 @@ const Store = {
     this.settings = { ...DEFAULTS, ...this.read('settings', {}) };
     this.tarot = this.read('tarot', {});
     this.practice = this.read('practice', {});
+    this.wheel = this.read('wheel', {});
   },
   live(list) { return this.data[list].filter(x => !x.deleted); },
   get(list, id) { return this.data[list].find(x => x.id === id); },

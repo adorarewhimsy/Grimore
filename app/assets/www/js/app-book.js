@@ -25,9 +25,9 @@ const TYPES = {
     fields: [['title', 'Name'], ['path', 'Path', PATHS], ['kind', 'Kind', BEING_KINDS], ['known', 'Known for', 'area'], ['about', 'About', 'area'], ['symbols', 'Symbols', 'area'], ['honor', 'Ways to honor', 'area'], ['days', 'Days and times', 'area'], ['words', 'Words to say', 'area'], ['notes', 'Notes', 'area']],
   },
   journal: {
-    one: 'Journal entry', title: 'Journal', icon: 'journal', cat: 'kind', cats: ['Journal', 'Ritual', 'Dream', 'Divination', 'Gratitude', 'Lesson'], name: 'title', untitled: 'Untitled entry',
+    one: 'Journal entry', title: 'Journal', icon: 'journal', cat: 'kind', cats: ['Journal', 'Ritual', 'Dream', 'Divination', 'Gratitude', 'Lesson', 'Festival'], name: 'title', untitled: 'Untitled entry',
     sub: x => (x.body || '').replace(/\s+/g, ' ').slice(0, 90), iconOf: () => 'journal', star: 'Favorites',
-    fields: [['title', 'Title'], ['when', 'Date and time', 'when'], ['kind', 'Kind', ['Journal', 'Ritual', 'Dream', 'Divination', 'Gratitude', 'Lesson']], ['mood', 'Mood', MOODS], ['body', 'What happened', 'area']],
+    fields: [['title', 'Title'], ['when', 'Date and time', 'when'], ['kind', 'Kind', ['Journal', 'Ritual', 'Dream', 'Divination', 'Gratitude', 'Lesson', 'Festival']], ['mood', 'Mood', MOODS], ['body', 'What happened', 'area']],
   },
 };
 const BEING_ICON = { Path: 'temple', Goddess: 'deity', God: 'deity', Spirit: 'spirit', Angel: 'angel', Saint: 'saint', Scripture: 'spellbook', Prayer: 'candle', Practice: 'candle' };
@@ -118,6 +118,8 @@ function readPage(list, x, win) {
     const m = Moon.day(x.when);
     head = fmtDate(x.when) + ', ' + fmtTime(x.when); chips.push(x.kind, x.mood, m.name, `Moon in ${SIGNS[m.sign][0]}`);
     out.push(x.body ? h('div', { class: 'text' }, x.body) : h('p', { style: 'color:var(--dim)' }, 'Nothing written yet. Tap Edit to begin.'));
+    const fest = x.fest && festivalBy(x.fest);
+    if (fest) out.push(h('h2', {}, 'Festival'), h('button', { class: 'link', onclick: () => openFestival(fest, 'notes') }, fest.title));
     const s = x.spell && Store.get('spells', x.spell);
     if (s && !s.deleted) out.push(h('h2', {}, 'Spell'), h('button', { class: 'link', onclick: () => openEntry('spells', s) }, nameOf('spells', s)));
   }
@@ -227,6 +229,7 @@ function attachMenu(x, at, done) {
     { icon: 'pictures', label: 'Photo from gallery', do: () => addPhotos(false).then(p => put('photos', p)) },
     { icon: 'pictures', label: 'Take a photo', do: () => addPhotos(true).then(p => put('photos', p)) },
     { icon: 'paint', label: 'New drawing', do: () => openPaint(null, { onsave: d => put('drawings', [d]) }) },
+    { icon: 'voice', label: 'Record a voice note', do: () => { Rec.give = v => put('voice', [v]); openVoice(); } },
     { icon: 'folder', label: 'Something already in Grimore', do: () => pickSaved().then(p => p && put(p.t, [p.x])) },
   ], ...at);
 }
@@ -245,10 +248,11 @@ function openSearch() {
     const input = h('input', { placeholder: 'A word from anything you saved', 'aria-label': 'Search everything', oninput: () => draw() });
     const draw = () => {
       const q = input.value.trim().toLowerCase();
-      if (q.length < 2) { fill(box, empty('search', 'Search your spells, ingredients, crystals, deities, journal, readings, tarot cards, photos, drawings and voice notes.')); return; }
+      if (q.length < 2) { fill(box, empty('search', 'Search your spells, ingredients, crystals, deities, festivals, journal, readings, tarot cards, photos, drawings and voice notes.')); return; }
       const out = [], add = (label, rows) => rows.length && out.push(h('div', { class: 'group' }, `${label} (${rows.length})`), ...rows.slice(0, 30));
       const row = (ic, name, sub, run) => h('button', { class: 'row', onclick: run }, typeof ic === 'string' ? pic(ic, 28) : ic, h('div', {}, h('b', {}, name), sub && h('small', {}, sub)));
       for (const [l, T] of Object.entries(TYPES)) add(T.title, rowsOf(l).filter(x => T.fields.some(([k]) => String(x[k] || '').toLowerCase().includes(q))).map(x => row(rowPic(x, T), nameOf(l, x), T.sub(x), () => openEntry(listOf(l), x))));
+      add('Festivals', FESTIVALS.filter(f => Object.values(f).join(' ').toLowerCase().includes(q)).map(f => row(festPic(f, 30), f.title, f.also, () => openFestival(f))));
       add('Tarot cards', TAROT.filter(c => [c.name, c.keys, c.up, c.rev, Store.tarot[c.id]].join(' ').toLowerCase().includes(q)).map(c => row('tarot', c.name, c.keys, () => openCard(c))));
       add('Readings', Store.live('readings').filter(r => [r.question, r.notes, ...r.cards.map(c => TAROT_BY[c.id].name)].join(' ').toLowerCase().includes(q)).map(r => row('tarot', r.question || 'Reading', fmtDate(r.created), () => openReading(r))));
       for (const [l, [label, ic]] of Object.entries(ATTACH)) add(label + 's', Store.live(l).filter(x => [x.name, x.notes, x.spec && x.spec.text].join(' ').toLowerCase().includes(q)).map(x => row(ic, x.name || label, fmtDate(x.created), () => openMedia(l, x))));

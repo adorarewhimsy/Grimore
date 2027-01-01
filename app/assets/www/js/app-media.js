@@ -48,7 +48,7 @@ function openPhoto(p) {
     win.show(p);
     return h('div', { class: 'pane' }, h('div', { class: 'stage', style: 'background:#08080c;touch-action:auto' }, img), h('div', { class: 'bar' }, name,
       h('button', { class: 'tool', 'aria-label': 'Previous', onclick: () => step(-1) }, '◂'), h('button', { class: 'tool', 'aria-label': 'Next', onclick: () => step(1) }, '▸'), h('span', { style: 'flex:1' }),
-      h('button', { class: 'tool', onclick: () => { Store.set('wall', 'photo:' + p.id); wallpaper(); } }, pic('display', 20), 'Wallpaper'),
+      h('button', { class: 'tool', onclick: () => { Store.set('season', false); Store.set('wall', 'photo:' + p.id); wallpaper(); } }, pic('display', 20), 'Wallpaper'),
       h('button', { class: 'tool', 'aria-label': 'Move to Recycle Bin', onclick: () => { const gone = p; step(1); Store.trash('photos', gone); if (!all().length || p === gone) WM.closeId('photo'); balloonBin(gone.name || 'Photo', () => Store.restore('photos', gone)); } }, pic('bin', 22))));
   } });
 }
@@ -58,7 +58,7 @@ const Rec = { id: null, started: 0, levels: [], timer: 0 };
 function openVoice(play) {
   WM.open({ id: 'voice', title: 'Voice Notes', icon: 'voice', w: 32, h: 42, again: w => play && w.play(play), build: win => {
     const canvas = h('canvas', { class: 'wave' }), time = h('div', { class: 'time' }, '0:00'), note = h('div', { style: 'color:var(--dim);min-height:1.4em' }, 'Tap Record and speak.');
-    const audio = new Audio(); let current = null, url = null;
+    win.cleanups.push(() => { Rec.give = null; }); const audio = new Audio(); let current = null, url = null;
     const btn = h('button', { class: 'btn rec', style: 'flex:1;min-height:3rem' }, '● Record'), playBtn = h('button', { class: 'btn', style: 'flex:1;min-height:3rem', disabled: true }, '▶ Play');
     const list = h('div', { class: 'scroll' });
     const paint = (levels, at = 1) => {
@@ -74,7 +74,7 @@ function openVoice(play) {
       if (!Rec.id) return;
       clearInterval(Rec.timer); const file = Rec.id, len = (Date.now() - Rec.started) / 1000; Rec.id = null;
       const v = Store.add('voice', { name: 'Voice note, ' + fmtDate(Date.now(), { day: 'numeric', month: 'short' }) + ' ' + fmtTime(Date.now()), files: [file], length: len, wave: squash(Rec.levels), notes: '' });
-      Store.write('voice'); note.textContent = 'Saved.'; await win.play(v, true);
+      Store.write('voice'); note.textContent = 'Saved.'; if (Rec.give) { Rec.give(v); Rec.give = null; } await win.play(v, true);
     };
     const on = (t, f) => { const g = e => f(e.detail); phone.addEventListener(t, g); win.cleanups.push(() => phone.removeEventListener(t, g)); };
     on('recording', () => {

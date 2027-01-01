@@ -10,10 +10,12 @@ public class AlmanacCheck {
         long h = 3600_000L, t = 1000 * h;
         Almanac a = new Almanac("{\"theme\":\"red\",\"days\":[[\"2027-01-31\",100,\"Waxing Gibbous\",\"Leo\"]],"
             + "\"marks\":[[\"2027-01-30\",\"New Moon\",\"new\"],[\"2027-02-01\",\"Imbolc\",\"sabbat\"],[\"2027-02-20\",\"Full Moon\",\"full\"]],"
-            + "\"alerts\":[{\"at\":" + t + ",\"title\":\"A\",\"text\":\"a\"},{\"at\":" + (t + 48 * h) + ",\"title\":\"B\",\"text\":\"b\"}]}");
+            + "\"alerts\":[{\"at\":" + t + ",\"title\":\"A\",\"text\":\"a\"},{\"at\":" + (t + 48 * h) + ",\"title\":\"B\",\"text\":\"b\",\"open\":\"fest:yule\"}]}");
         is("nothing before its time", 0, a.due(0, t - 1).size());
         List<Almanac.Alert> d = a.due(t - h, t);
         is("due on the minute", "1A", d.size() + d.get(0).title);
+        is("an older almanac opens the moon", "moon", d.get(0).open);
+        is("a festival opens its own page", "fest:yule", a.due(t + 47 * h, t + 48 * h).get(0).open);
         is("not sent twice", 0, a.due(t, t + h).size());
         is("sent late after the phone was off", 1, a.due(t - h, t + 10 * h).size());
         is("skipped when a day late", 0, a.due(t - h, t + 20 * h).size());

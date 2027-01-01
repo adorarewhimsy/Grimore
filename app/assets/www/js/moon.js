@@ -73,12 +73,14 @@ const Moon = (() => {
     for (let i = 0; i < 6; i++) t += (mod(lon - sunLon(t) + 180, 360) - 180) * 365.2422 / 360 * 86400000;
     return t;
   }
-  function sabbats(year, south) {
+  /** The eight sabbats. Solstices and equinoxes are exact. `mid` also puts the four between them at the sun's true halfway points. */
+  function sabbats(year, south, mid) {
     const d = (m, n) => +new Date(year, m, n, 12), s = l => sunAt(year, l);
+    const half = { 1: () => sunAt(year - 1, 315), 4: () => s(45), 7: () => s(135), 9: () => s(225) }, c = (m, n) => mid ? half[m]() : d(m, n);
     return (south
-      ? [['Lughnasadh', d(1, 2)], ['Mabon', s(0), 1], ['Samhain', d(4, 1)], ['Yule', s(90), 1], ['Imbolc', d(7, 1)], ['Ostara', s(180), 1], ['Beltane', d(9, 31)], ['Litha', s(270), 1]]
-      : [['Imbolc', d(1, 1)], ['Ostara', s(0), 1], ['Beltane', d(4, 1)], ['Litha', s(90), 1], ['Lughnasadh', d(7, 1)], ['Mabon', s(180), 1], ['Samhain', d(9, 31)], ['Yule', s(270), 1]]
-    ).map(([name, at, solar]) => ({ name, at, solar: !!solar }));
+      ? [['Lughnasadh', c(1, 2), 0, half[1]], ['Mabon', s(0), 1], ['Samhain', c(4, 1), 0, half[4]], ['Yule', s(90), 1], ['Imbolc', c(7, 1), 0, half[7]], ['Ostara', s(180), 1], ['Beltane', c(9, 31), 0, half[9]], ['Litha', s(270), 1]]
+      : [['Imbolc', c(1, 1), 0, half[1]], ['Ostara', s(0), 1], ['Beltane', c(4, 1), 0, half[4]], ['Litha', s(90), 1], ['Lughnasadh', c(7, 1), 0, half[7]], ['Mabon', s(180), 1], ['Samhain', c(9, 31), 0, half[9]], ['Yule', s(270), 1]]
+    ).map(([name, at, solar, h]) => ({ name, at, solar: !!solar || !!mid, half: h && h() }));
   }
 
   // The lit part as an SVG path in a circle of radius r around 0,0

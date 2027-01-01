@@ -527,7 +527,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void testReminder() {
-            Reminders.show(getApplicationContext(), "This is a test", "Your moon and sabbat reminders will look like this.", 1);
+            Reminders.show(getApplicationContext(), "This is a test", "Your moon and festival reminders will look like this.", 1, "moon");
         }
         @JavascriptInterface public void pinWidget() {
             getSystemService(android.appwidget.AppWidgetManager.class).requestPinAppWidget(

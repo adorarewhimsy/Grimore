@@ -4,27 +4,28 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 
 **To put it on your phone, open the [install](install/) folder.**
 
-![The desktop, a crystal, My Supplies and a deity page](install/preview.jpg)
+![The desktop, the Wheel of the Year, a festival and a crystal](install/preview.jpg)
 
 ## What is inside
 
 | Icon | What it does |
 | --- | --- |
-| Spellbook | 60 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
+| Spellbook | 110 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
 | Ingredients | Herbs, candles, oils and kitchen items, each with a picture, magical uses, element, planet, substitutes and safety notes. Linked to the spells that use them. |
 | Crystals | 57 crystals, with the same details. |
 | My Supplies | Tick what you own, and see which spells you can cast now, with a substitute, or not yet. |
 | Deities and Paths | 104 pages on Greek, Roman, Celtic, Norse, Egyptian and other traditions, with Christian and Catholic saints, angels, psalms and prayers. |
 | Journal | Dated entries stamped with that day's moon phase and sign. |
 | Tarot | The 1909 Rider-Waite-Smith deck, seven spreads, your own card notes, and saved readings. |
-| Moon Phases | Tonight's moon, a calendar, a phase guide and the eight sabbats. Worked out on the phone. |
+| Wheel of the Year | Four wheels to spin: the classic eight, Christian, Greek and Norse. Each of the 42 festivals has its history, with ancient and modern parts marked, traditions for one person or two, spells, a to-do list and notes kept year by year. |
+| Moon Phases | Tonight's moon, a calendar with the festivals, and a phase guide. Worked out on the phone. |
 | Sigil Generator | Letter fusion, witch's wheel, planetary squares and bindrunes, with each step shown. |
 | Sigil School | Lessons, and 49 shapes to trace with the S Pen for a score. |
 | Drawing Pages | Pressure-sensitive drawing and handwriting, with symmetry and guides to trace. |
 | My Pictures | Photos kept inside the app, out of your gallery. |
 | Voice Notes | A recorder with a waveform. |
 
-Themes: classic XP blue, purple, blood red and toxic green. There are also wallpapers, startup sounds and screensavers, a home screen widget, and reminders for full moons, new moons and sabbats.
+Themes: classic XP blue, purple, blood red and toxic green. There are also wallpapers, startup sounds and screensavers, a home screen widget, and reminders for moons and festivals. The wallpaper can change with the season.
 
 ## Privacy
 

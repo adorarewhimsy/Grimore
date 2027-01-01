@@ -1,5 +1,5 @@
 // Entries that come written. They are copied into the user's own book on first run, so all can be edited or deleted.
-const SPELL_CATS = ['Protection', 'Cleansing', 'Love', 'Luck & Money', 'Healing', 'Divination', 'Dreams', 'Banishing', 'Moon', 'Everyday', 'Other'];
+const SPELL_CATS = ['Protection', 'Cleansing', 'Love', 'Luck & Money', 'Healing', 'Divination', 'Dreams', 'Banishing', 'Moon', 'Everyday', 'Festivals', 'Other'];
 const INGR_KINDS = ['Herb', 'Crystal', 'Candle', 'Resin & Oil', 'Kitchen', 'Other'];
 
 const SEED_SPELLS = [
@@ -365,14 +365,3 @@ const SIGNS = [
   ['Sagittarius', '♐', 'Travel, truth and luck.'], ['Capricorn', '♑', 'Career, discipline and structure.'],
   ['Aquarius', '♒', 'Friendship, freedom and new ideas.'], ['Pisces', '♓', 'Dreams, intuition and compassion.'],
 ];
-// The four solar festivals move with the sun. The other four use their traditional dates.
-const SABBATS = {
-  Samhain: ['Honoring the dead and the witch\'s new year', 'Set a place for your ancestors, read cards, and carve a lantern.', 'Apples, pumpkins, black and orange candles'],
-  Yule: ['Winter solstice, the return of the light', 'Light a candle for the longest night, and decorate with evergreen.', 'Pine, cinnamon, gold and green candles'],
-  Imbolc: ['First stirrings of spring, and Brigid', 'Clean your home, bless your tools, and light every lamp for a moment.', 'Milk, snowdrops, white candles'],
-  Ostara: ['Spring equinox, balance and new life', 'Plant seeds and decorate eggs with sigils.', 'Eggs, flowers, pastel candles'],
-  Beltane: ['Fire, fertility and joy', 'Wear flowers, dance and make a wish by a flame.', 'Hawthorn, honey, red and white candles'],
-  Litha: ['Summer solstice, the height of the sun', 'Watch the sunrise and gather herbs at noon.', 'Sunflowers, chamomile, gold candles'],
-  Lughnasadh: ['First harvest, skill and bread', 'Bake bread and give thanks for your skills.', 'Grain, blackberries, yellow candles'],
-  Mabon: ['Autumn equinox, balance and gratitude', 'Share a meal and list what you have gathered this year.', 'Apples, leaves, brown and orange candles'],
-};

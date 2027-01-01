@@ -11,8 +11,8 @@ final class Almanac {
     static final long LATE = 18 * 3600_000L; // a reminder missed by more than this is skipped
 
     static final class Alert {
-        final long at; final String title, text;
-        Alert(long at, String title, String text) { this.at = at; this.title = title; this.text = text; }
+        final long at; final String title, text, open;
+        Alert(long at, String title, String text, String open) { this.at = at; this.title = title; this.text = text; this.open = open; }
     }
 
     private final JSONObject data;
@@ -48,7 +48,7 @@ final class Almanac {
         JSONArray a = data.optJSONArray("alerts");
         for (int i = 0; a != null && i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
-            if (o != null) out.add(new Alert(o.optLong("at"), o.optString("title"), o.optString("text")));
+            if (o != null) out.add(new Alert(o.optLong("at"), o.optString("title"), o.optString("text"), o.optString("open", "moon")));
         }
         return out;
     }

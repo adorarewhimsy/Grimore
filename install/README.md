@@ -25,7 +25,7 @@ Install the newer `Grimore.apk` over the old one in the same way. Your grimoire 
 
 ## Reminders and the widget
 
-- **Reminders:** Grimore asks the first time you open it. To change which ones you get, and when, open **Control Panel > Reminders and widget**. **Send a test** shows one right away. Samsung can hold back apps you rarely open, so if reminders stop, open the phone's **Settings > Apps > Grimore > Battery** and choose **Unrestricted**.
+- **Reminders:** Grimore asks the first time you open it. To change which moons and festivals you hear about, and how many days ahead, open **Control Panel > Reminders and widget**. **Send a test** shows one right away. Samsung can hold back apps you rarely open, so if reminders stop, open the phone's **Settings > Apps > Grimore > Battery** and choose **Unrestricted**.
 - **Widget:** tap **Add to Home screen** in the same window.
 
 ## Before you rely on it

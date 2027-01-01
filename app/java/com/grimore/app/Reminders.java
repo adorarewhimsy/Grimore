@@ -19,7 +19,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import org.json.JSONException;
 
-/** Shows moon and sabbat notifications, and turns the widget over at midnight. */
+/** Shows moon and festival notifications, and turns the widget over at midnight. */
 public class Reminders extends BroadcastReceiver {
     private static final String TAG = "Grimore", CHANNEL = "moon";
 
@@ -52,7 +52,7 @@ public class Reminders extends BroadcastReceiver {
         Almanac a = load(c);
         if (a != null) {
             long now = System.currentTimeMillis();
-            for (Almanac.Alert x : a.due(prefs(c).getLong("last", now), now)) show(c, x.title, x.text, (int) (x.at / 60000));
+            for (Almanac.Alert x : a.due(prefs(c).getLong("last", now), now)) show(c, x.title, x.text, x.title.hashCode(), x.open);
             if (a.hasAlerts()) prefs(c).edit().putLong("last", now).apply();
             long midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 20_000;
             PendingIntent p = PendingIntent.getBroadcast(c, 1, new Intent(c, Reminders.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -67,12 +67,12 @@ public class Reminders extends BroadcastReceiver {
         return m.areNotificationsEnabled() && (ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE);
     }
 
-    static void show(Context c, String title, String text, int id) {
+    static void show(Context c, String title, String text, int id, String open) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
-        m.createNotificationChannel(new NotificationChannel(CHANNEL, "Moon and sabbats", NotificationManager.IMPORTANCE_DEFAULT));
+        m.createNotificationChannel(new NotificationChannel(CHANNEL, "Moon and festivals", NotificationManager.IMPORTANCE_DEFAULT));
         m.notify(id, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_moon).setColor(0xFF6A5ACD)
             .setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
-            .setContentIntent(opener(c, "moon")).setAutoCancel(true).build());
+            .setContentIntent(opener(c, open)).setAutoCancel(true).build());
     }
 
     /** Opens the app straight at one of its windows. */

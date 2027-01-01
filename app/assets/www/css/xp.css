@@ -275,3 +275,28 @@ table.list td:last-child { text-align: right; color: var(--dim); }
 #saver { position: fixed; inset: 0; z-index: 150; background: #000; touch-action: none; }
 #saver canvas { width: 100%; height: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+
+/* Wheel of the Year */
+.yearwheel { padding: .6rem; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, var(--c), #0a0a10 75%); }
+.yearwheel svg { touch-action: none; }
+.yearwheel > svg { width: min(100%, 26rem); display: block; overflow: visible; cursor: grab; }
+.yearwheel .rim { fill: #17120e; stroke: #c98b16; stroke-width: 4; }
+.yearwheel .wedge { fill: color-mix(in srgb, var(--fm) 72%, #000); stroke: #0b0b12; stroke-width: 2; }
+.yearwheel .on .wedge { fill: var(--fm); stroke: var(--fh); stroke-width: 4; }
+.yearwheel [data-i] { outline: none; cursor: pointer; }
+.yearwheel .hub { fill: #15151f; stroke: #c98b16; stroke-width: 4; }
+.yearwheel text { text-anchor: middle; fill: #fff; font-size: 17px; pointer-events: none; }
+.yearwheel text.big { font-size: 44px; font-weight: 700; }
+.yearwheel .today { pointer-events: none; }
+.festcard { text-align: center; padding: .9rem; background: linear-gradient(var(--b), var(--c)); border-top: 1px solid var(--a); border-bottom: 1px solid var(--a); }
+.festcard p { color: #e0e0ea; } .festcard > b { color: var(--hi); display: block; margin-top: .3rem; }
+.festhead { flex: none; display: flex; gap: .9rem; align-items: center; padding: .7rem .9rem; background: linear-gradient(115deg, var(--b), var(--c)); border-bottom: 2px solid var(--a); }
+.festhead h1 { font-size: 1.45rem; } .festhead p { color: #e0e0ea; margin: .1rem 0 .3rem; } .festhead b { color: var(--hi); } .festhead small { display: block; color: #d0d0dc; }
+.era { padding: .6rem .8rem; border-left: 4px solid; margin: .5rem 0; background: #20212a; font-family: 'Noto Serif', Georgia, serif; line-height: 1.5; }
+.era b { display: block; font-family: TahomaW, Tahoma, sans-serif; font-size: .9rem; }
+.era.old { border-color: #d9a441; } .era.old b { color: #f0c36a; } .era.new { border-color: #5aa7e8; } .era.new b { color: #8ec8ff; }
+.doing { display: flex; gap: .8rem; margin-bottom: 1rem; } .doing b { color: var(--hi); } .doing > div { min-width: 0; }
+.doing.two { background: var(--tint); border: 1px solid var(--b); border-radius: 4px; padding: .7rem; }
+.task { display: flex; align-items: center; } .task .check { flex: 1; }
+.yearnote { border: 1px solid var(--b); border-radius: 4px; margin-bottom: .6rem; background: var(--tint); } .yearnote .grid { padding: .5rem !important; }
+.cal button.fest { box-shadow: inset 0 0 0 2px #c98b16; }

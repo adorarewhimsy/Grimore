@@ -1,6 +1,7 @@
 // Starts the app.
-// How many starter entries older versions came with: version 1.0 is step 1, and 1.1 is step 2.
-const CAME_WITH = { 1: { ingredients: 62, spells: 27 }, 2: { ingredients: 146, spells: 27 } }, SEED_STEP = 3;
+// How many starter entries older versions came with: version 1.0 is step 1, 1.1 is step 2, and 1.2 is step 3.
+const CAME_WITH = { 1: { ingredients: 62, spells: 27 }, 2: { ingredients: 146, spells: 27 }, 3: { ingredients: 146, spells: 60, paths: 104 } }, SEED_STEP = 4;
+SEED_SPELLS.push(...WHEEL_SPELLS.trim().split('\n').map(l => { const [title, purpose, moon, things, steps, words, notes] = l.split('|'); return [title, 'Festivals', purpose, moon, things.replaceAll(';', '\n'), steps.replaceAll(';', '\n'), words.replaceAll(' / ', '\n'), notes]; }));
 const STARTERS = {
   ingredients: ['i', SEED_INGR, ([title, kind, element, planet, uses, how, safety]) => ({ title, kind, element, planet, uses, how, swap: SWAPS[title] || '', safety, notes: '' })],
   spells: ['s', SEED_SPELLS, ([title, category, purpose, moon, ingredients, steps, words, notes]) => ({ title, category, purpose, moon, ingredients, steps, words, notes })],
@@ -68,7 +69,7 @@ async function start() {
   sessionStorage.removeItem('restored');
   if (said) msgBox({ icon: 'disk', title: 'Restore', text: said });
   else if (wantsAsking() && !Store.broken.length) {
-    if (await msgBox({ icon: 'bell', title: 'Reminders', text: 'Would you like a notification on full moons, new moons and sabbats? You can choose which ones, and the time, in Control Panel.', buttons: [['Turn on', true, true], ['No thanks', null]] })) await turnOnReminders(); else Store.set('remind', false);
+    if (await msgBox({ icon: 'bell', title: 'Reminders', text: 'Would you like a notification on full moons, new moons and festivals? You can choose which ones, and how far ahead, in Control Panel.', buttons: [['Turn on', true, true], ['No thanks', null]] })) await turnOnReminders(); else Store.set('remind', false);
   } else if (b.note) balloon('Your grimoire was not backed up', b.note, openBackup, 'warn');
   else setTimeout(() => { if (!layers.length && !WM.wins.length) balloon(`${m.name} in ${SIGNS[m.sign][0]}`, `${PHASES[m.name][0]}. ${next.name} is ${inDays(next.at)}.`, openMoon); }, 700);
   goToTarget();
@@ -82,7 +83,8 @@ phone.addEventListener('copied', () => { Native.deleteMedia('copy.png'); msgBox(
 phone.addEventListener('locked', e => { loginScreen(); if (e.detail === 'away') Native.unlock(); });
 addEventListener('resize', onResize);
 addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,.page')) e.preventDefault(); });
-setInterval(() => tray(), 15000);
+let shownSeason = '';
+setInterval(() => { tray(); if (!started || !Store.settings.season) return; const s = seasonNow(); if (shownSeason && shownSeason !== s) wallpaper(); shownSeason = s; }, 15000);
 // Pictures in the home screen widget and the dates of reminders follow these settings.
 phone.addEventListener('pause', () => Saver.hide());
 
