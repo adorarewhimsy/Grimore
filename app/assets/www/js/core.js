@@ -34,7 +34,7 @@ function waitFor(...types) {
 }
 
 // ---- Saving ----
-const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings', 'paths'];
+const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings', 'paths', 'decks', 'layouts'];
 const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true, tune: 'dream', saver: 'stars', saverWait: 2, remind: null, remindFull: true, remindNew: true, remindSabbat: true, remindWhen: 'day', remindHour: 9, remindAhead: null, remindChristian: false, remindGreek: false, remindNorse: false, wheel: 'classic', midpoints: false, season: true };
 const Store = {
   data: {}, settings: {}, tarot: {}, practice: {}, wheel: {}, timers: {}, listeners: new Set(), broken: [],
@@ -110,7 +110,6 @@ const Sound = {
       if (TUNES[name]) TUNES[name][1](T);
       if (name === 'open') T(880, 0, .07, .025, 'triangle');
       if (name === 'ding') { T(587, 0, .5, .08); T(880, .03, .4, .04); }
-      if (name === 'card') { T(300, 0, .06, .05, 'triangle'); T(620, .05, .12, .035, 'triangle'); }
       if (name === 'off') [[659.3, 0], [523.3, .14], [440, .28], [329.6, .44]].forEach(([f, t]) => T(f, t, .8, .05));
       if (name === 'done') { T(659, 0, .35, .06); T(988, .12, .6, .06); }
     } catch (e) { /* a phone without sound still works */ }

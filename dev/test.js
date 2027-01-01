@@ -34,26 +34,18 @@ const tests = {
     await page.setViewportSize({ width: 412, height: 480 }); await page.waitForTimeout(250); const b = await f.boundingBox(); assert.ok(b.y >= 0 && b.y + 40 < 480, 'visible at ' + b.y); assert.ok(!await page.locator('#taskbar').isVisible());
     await page.setViewportSize({ width: 412, height: 840 }); await page.waitForTimeout(200); assert.ok(Math.abs((await page.locator('.win').boundingBox()).height - h0) < 2); assert.ok(await page.locator('#taskbar').isVisible());
   },
-  async 'tarot deals ten different cards, flips and saves'({ page }) {
-    await page.evaluate(() => openTarot('draw')); await page.fill('[aria-label=Question]', 'What now?'); await page.selectOption('[aria-label=Spread]', 'celtic'); await page.click('text=Shuffle and deal');
-    assert.ok(await page.locator('.tool:has-text("Save to diary")').isDisabled());
-    for (let i = 0; i < 10; i++) await page.locator('.tcard').nth(i).click(); assert.equal(await page.locator('.tcard.up').count(), 10);
-    await page.waitForTimeout(650); await page.screenshot({ path: '/tmp/p/t-celtic.png' });
-    await page.click('.tool:has-text("Save to diary")'); await page.click('.win:not(.off) .tool:has-text("Copy to journal")'); await page.waitForTimeout(450);
-    const r = await page.evaluate(() => Store.data.readings[0]); assert.equal(new Set(r.cards.map(c => c.id)).size, 10); assert.ok((await page.evaluate(() => __files['journal.json'])).includes('Hopes and fears'));
-  },
   async 'the tarot diary logs pulled cards, and finds them again'({ page }) {
     await page.evaluate(() => openTarot()); await page.click('.tool:has-text("New entry")'); await page.waitForTimeout(450); assert.equal(await page.evaluate(() => Store.data.readings.length), 0);
-    await page.selectOption('[aria-label=Spread]', 'sao'); await page.click('text=Add cards I pulled'); await page.click('[aria-label="The Star"]'); await page.click('.check:has-text("upside down")'); await page.click('[aria-label="The Moon"]');
+    await page.selectOption('[aria-label=Spread]', 'sao'); await page.click('text=Tap pictures'); await page.click('[aria-label="The Star"]'); await page.click('.check:has-text("upside down")'); await page.click('[aria-label="The Moon"]');
     await page.fill('[aria-label="Find a card"]', 'two of cups'); await page.click('[aria-label="Two of Cups"]'); await page.click('.btn:has-text("Add 3 cards")');
-    await page.fill('[aria-label="Note for Obstacle"]', 'It looked back'); await page.fill('input[type=datetime-local]', '2026-12-24T21:30'); await page.locator('input[type=datetime-local]').blur(); await page.fill('.f:has-text("How it turned out") textarea', 'All was well');
-    await page.locator('.pulled').nth(1).locator('[aria-label="Move earlier"]').click(); await page.locator('.pulled').nth(2).locator('text=Remove').click(); await page.click('text=Add cards I pulled'); assert.ok(await page.locator('[aria-label="The Star"]').last().isDisabled()); await page.click('[aria-label="The Sun"]'); await page.click('.btn:has-text("Add 1 card")'); await page.waitForTimeout(450);
+    await page.fill('[aria-label="Note for Obstacle"]', 'It looked back'); await page.fill('input[type=datetime-local]', '2026-12-24T21:30'); await page.selectOption('[aria-label=Mood]', 'Hopeful'); await page.locator('input[type=datetime-local]').blur(); await page.fill('.f:has-text("How it turned out") textarea', 'All was well');
+    await page.locator('.pulled').nth(1).locator('[aria-label="Move earlier"]').click(); await page.locator('.pulled').nth(2).locator('text=Remove').click(); await page.click('text=Tap pictures'); assert.ok(await page.locator('[aria-label="The Star"]').last().isDisabled()); await page.click('[aria-label="The Sun"]'); await page.click('.btn:has-text("Add 1 card")'); await page.waitForTimeout(450);
     const r = await page.evaluate(() => JSON.parse(__files['readings.json'])[0]); assert.deepEqual(r.cards.map(c => [c.id, c.rev, c.note]), [['m18', true, 'It looked back'], ['m17', false, undefined], ['m19', false, undefined]].map(x => x.map(v => v === undefined ? null : v)).map((x, i) => i ? [x[0], x[1], undefined] : x));
     assert.equal(new Date(r.when).getHours(), 21); assert.equal(await page.locator('[aria-label="Name of place 1"]').inputValue(), 'Situation');
-    await page.click('.win:not(.off) .tool:has-text("Read")'); await page.waitForTimeout(100); assert.ok(await page.locator('.win:not(.off) h2:has-text("Situation: The Moon (reversed)")').isVisible());
+    await page.click('.win:not(.off) .tool:has-text("Read")'); await page.waitForTimeout(100); assert.ok(await page.locator('.win:not(.off) h2:has-text("1. Situation: The Moon (reversed)")').isVisible());
     await page.evaluate(() => WM.close(WM.active)); await page.fill('[aria-label="Search diary"]', 'looked back'); assert.equal(await page.locator('.win .row').count(), 1); await page.fill('[aria-label="Search diary"]', 'nothing like it'); assert.equal(await page.locator('.win .row').count(), 0); await page.fill('[aria-label="Search diary"]', '');
     await page.evaluate(() => openCard(TAROT_BY.m18)); assert.ok(await page.locator('h2:text-is("In my diary, once")').isVisible());
-    await page.evaluate(() => { calAt = new Date(2026, 11, 1); calSel = +new Date(2026, 11, 24); openMoon(); }); await page.click('[role=tab]:has-text("Calendar"), .tabs button:has-text("Calendar")'); assert.ok(await page.locator('.win:not(.off) .row:has-text("The Moon (reversed)")').isVisible());
+    await page.evaluate(() => { calAt = new Date(2026, 11, 1); calSel = +new Date(2026, 11, 24); openMoon(); }); await page.click('[role=tab]:has-text("Calendar")'); assert.ok(await page.locator('.win:not(.off) .row:has-text("The Moon (reversed)")').isVisible());
   },
   async 'readings and card notes from an older version stay in the diary'() {
     const old = [{ id: 'r1', created: +new Date(2026, 11, 20, 12), updated: 1, spread: 'three', question: '', cards: [{ id: 'm17', rev: false }, { id: 'c01', rev: true }, { id: 'm13', rev: false }], notes: 'hello' }];
@@ -63,6 +55,35 @@ const tests = {
       const r = await a.page.evaluate(() => JSON.parse(__files['readings.json'])); assert.equal(r.length, 1); assert.equal(r[0].notes, 'hello'); assert.equal(r[0].cards[1].note, 'new note'); assert.equal(r[0].created, old[0].created);
       assert.equal(await a.page.evaluate(() => Store.tarot.m17), 'my star'); assert.deepEqual(a.errors, []);
     } finally { await a.browser.close(); }
+  },
+  async 'a deck keeps its own meanings, and patterns count the cards'({ page }) {
+    const files = n => page.evaluate(n => JSON.parse(__files[n + '.json']), n), name = async n => { await page.fill('[role=dialog] input', n); await page.click('.btn:text-is("OK")'); };
+    await page.evaluate(() => { Store.data.readings.push({ id: 'x', created: 1, updated: 1, when: Date.now() - 50 * 864e5, spread: '', question: 'Long ago', cards: [{ id: 'c02', rev: false }], notes: '', attach: [] }); openTarot(); });
+    await page.click('.tool:has-text("New entry")'); await page.selectOption('[aria-label=Deck]', '+'); await name('Wild');
+    await page.click('text=Type names'); await page.fill('[aria-label="Find a card"]', '2 cups'); assert.equal(await page.locator('.pick button').count(), 1); await page.click('.check:has-text("upside down")'); await page.click('.pick button'); await page.click('.btn:has-text("Add 1 card")');
+    assert.ok(await page.locator('.pulled .mean').first().textContent()); await page.fill('.pulled .f textarea', 'Two wolves'); await page.waitForTimeout(450);
+    const d = (await files('decks'))[0]; assert.deepEqual([d.kind, d.name, d.cards[0].id, d.cards[0].rev, d.cards[0].up], ['tarot', 'Wild', 'c02', 'Two wolves', '']); assert.equal((await files('readings')).at(-1).deckId, d.id);
+    await page.click('.win:not(.off) .tool:has-text("Read")'); await page.waitForTimeout(100); assert.ok((await page.locator('.win:not(.off) .page').textContent()).includes('In Wild: Two wolves'));
+    await page.evaluate(() => openTarot('patterns')); await page.locator('.win:not(.off) button.tally').first().waitFor(); assert.equal(await page.locator('.win:not(.off) button.tally b').first().textContent(), '2'); await page.selectOption('[aria-label=Time]', '30'); assert.equal(await page.locator('.win:not(.off) button.tally b').first().textContent(), '1'); await page.selectOption('[aria-label=Time]', '0');
+    await page.click('.win:not(.off) button.tally'); assert.ok(await page.locator('h2:text-is("In my diary, 2 times")').isVisible());
+    await page.evaluate(id => Store.trash('decks', Store.get('decks', id)), d.id); await page.evaluate(() => openBin()); await page.waitForTimeout(80); assert.ok(await page.locator('.row:has-text("Wild")').last().isVisible()); await page.evaluate(() => Store.destroy('decks', Store.data.decks[0]));
+    await page.evaluate(() => { WM.closeId('reading:' + Store.data.readings.at(-1).id); openReading(Store.data.readings.at(-1), true); }); await page.waitForTimeout(80); assert.ok((await page.locator('.win:not(.off) .pulled').textContent()).includes('Two of Cups (reversed)'));
+  },
+  async 'oracle has its own diary, decks and cards'({ page }) {
+    await page.evaluate(() => openOracle()); await page.click('.tool:has-text("New entry")'); await page.click('text=Tap pictures'); await page.fill('[role=dialog] input', 'Moon deck'); await page.click('.btn:text-is("OK")');
+    for (const n of ['New Moon', '<i>Full</i> Moon']) { await page.fill('[aria-label="Find a card"]', n); await page.click('.btn:has-text("to Moon deck")'); } await page.click('.btn:has-text("Add 2 cards")');
+    await page.fill('.pulled >> nth=1 >> .f textarea', 'Release'); await page.waitForTimeout(450); const d = await page.evaluate(() => JSON.parse(__files['decks.json'])[0]); assert.deepEqual(d.cards.map(c => [c.name, c.up]), [['New Moon', ''], ['<i>Full</i> Moon', 'Release']]);
+    await page.evaluate(() => openDeck(Store.data.decks[0])); await page.click('.win:not(.off) .btn:has-text("Add cards")'); await page.fill('[aria-label="Card names"]', 'Eclipse\nnew moon\n\nComet'); await page.click('[role=dialog] .btn:text-is("Add")'); await page.waitForTimeout(100); assert.equal(await page.evaluate(() => Store.data.decks[0].cards.length), 4);
+    await page.click('[aria-label="<i>Full</i> Moon"]'); assert.ok(await page.locator('h2:text-is("In my diary, once")').isVisible());
+    await page.evaluate(() => { const d = Store.data.decks[0]; d.cards = d.cards.slice(0, 1); openTarot('diary'); }); await page.waitForTimeout(80); assert.equal(await page.locator('.win:not(.off) .row').count(), 0); await page.evaluate(() => openOracle('diary')); await page.waitForTimeout(80); assert.ok((await page.locator('.win:not(.off) .row').textContent()).includes('<i>Full</i> Moon'));
+    await page.evaluate(() => openSearch()); await page.fill('[aria-label="Search everything"]', 'moon deck'); assert.ok(await page.locator('.win:not(.off) .row').count() >= 2);
+  },
+  async 'a spread can be made, arranged and used'({ page }) {
+    await page.evaluate(() => openTarot('spreads')); await page.click('.tool:has-text("Make a spread")'); await page.fill('[role=dialog] input', 'Crossroads'); await page.click('.btn:text-is("OK")'); await page.click('text=Add a card'); await page.fill('[aria-label="Place 4"]', 'The way out');
+    await page.locator('[aria-label="Card 1"]').scrollIntoViewIfNeeded(); const b = await page.locator('[aria-label="Card 1"]').boundingBox(); await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.down(); await page.mouse.move(b.x + 20 + b.width * 3, b.y + 20 + b.height * 1.1, { steps: 5 }); await page.mouse.up(); await page.locator('[aria-label="Card 2"]').dblclick(); await page.waitForTimeout(450);
+    const l = await page.evaluate(() => JSON.parse(__files['layouts.json'])[0]); assert.equal(l.pos[3], 'The way out'); assert.ok(l.at[0][0] >= 2 && l.at[0][1] === 1, String(l.at[0])); assert.equal(l.at[1][2], 1);
+    await page.click('.win:not(.off) .tool:has-text("New entry with it")'); assert.equal(await page.locator('.pulled').count(), 4); await page.click('text=Tap pictures'); for (const c of ['The Fool', 'The Magician', 'The Empress', 'Death']) await page.click(`.pick [aria-label="${c}"]`); await page.click('.btn:has-text("Add 4 cards")');
+    await page.click('.win:not(.off) .tool:has-text("Read")'); await page.waitForTimeout(100); assert.equal(await page.locator('.win:not(.off) .board .on').count(), 4); await page.evaluate(() => { Store.destroy('layouts', Store.data.layouts[0]); }); await page.waitForTimeout(100); assert.equal(await page.locator('.win:not(.off) h1').textContent(), 'Crossroads'); assert.ok(await page.locator('h2:has-text("4. The way out: Death")').isVisible());
   },
   async 'sigils generate, save, draw over and copy out'({ page }) {
     await page.evaluate(() => openSigils()); await page.fill('[aria-label="Your intention"]', 'I am safe and protected'); assert.equal(await page.locator('.letters .keep').count(), 9);

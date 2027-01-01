@@ -87,6 +87,6 @@ const SPREADS = [
   { id: 'sao', name: 'Situation, obstacle, advice', hint: 'Good for a problem you want to act on.', pos: ['Situation', 'Obstacle', 'Advice'] },
   { id: 'heart', name: 'Mind, body, spirit', hint: 'A check-in with yourself.', pos: ['Mind', 'Body', 'Spirit'] },
   { id: 'moon', name: 'New moon spread', hint: 'For setting an intention.', pos: ['What to release', 'What to plant', 'What will help', 'What will grow'] },
-  { id: 'shoe', name: 'Horseshoe', hint: 'Seven cards for a fuller picture.', pos: ['Past', 'Present', 'Hidden influences', 'Obstacles', 'People around you', 'Advice', 'Likely outcome'] },
-  { id: 'celtic', name: 'Celtic Cross', hint: 'The classic ten-card reading.', pos: ['The heart of it', 'What crosses you', 'Foundation', 'Recent past', 'What crowns you', 'Near future', 'You', 'Your surroundings', 'Hopes and fears', 'Outcome'] },
+  { id: 'shoe', name: 'Horseshoe', hint: 'Seven cards for a fuller picture.', pos: ['Past', 'Present', 'Hidden influences', 'Obstacles', 'People around you', 'Advice', 'Likely outcome'], at: [[0, 2], [0, 1], [.5, 0], [1.5, 0], [2.5, 0], [3, 1], [3, 2]] },
+  { id: 'celtic', name: 'Celtic Cross', hint: 'The classic ten-card reading.', pos: ['The heart of it', 'What crosses you', 'Foundation', 'Recent past', 'What crowns you', 'Near future', 'You', 'Your surroundings', 'Hopes and fears', 'Outcome'], at: [[1, 1.5], [1, 1.5, 1], [1, 2.5], [0, 1.5], [1, .5], [2, 1.5], [3.2, 3], [3.2, 2], [3.2, 1], [3.2, 0]] },
 ];

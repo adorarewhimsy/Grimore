@@ -16,7 +16,8 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 | My Supplies | Tick what you own, and see which spells you can cast now, with a substitute, or not yet. |
 | Deities and Paths | 104 pages on Greek, Roman, Celtic, Norse, Egyptian and other traditions, with Christian and Catholic saints, angels, psalms and prayers. |
 | Journal | Dated entries stamped with that day's moon phase and sign. |
-| Tarot | The 1909 Rider-Waite-Smith deck, seven spreads, your own card notes, and saved readings. |
+| Tarot | A diary of cards pulled from your own decks: tap pictures, type names or take a photo, then write about each card. Add your decks with your own meanings, make your own spreads, and see which cards and suits keep coming up. All 78 built-in meanings are there too. |
+| Oracle | The same kind of diary for oracle decks. You add the cards and their meanings. |
 | Wheel of the Year | Four wheels to spin: the classic eight, Christian, Greek and Norse. Each of the 42 festivals has its history, with ancient and modern parts marked, traditions for one person or two, spells, a to-do list and notes kept year by year. |
 | Moon Phases | Tonight's moon, a calendar with the festivals, and a phase guide. Worked out on the phone. |
 | Sigil Generator | Letter fusion, witch's wheel, planetary squares and bindrunes, with each step shown. |
