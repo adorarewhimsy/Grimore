@@ -1,6 +1,6 @@
 // Entries that come written. They are copied into the user's own book on first run, so all can be edited or deleted.
 const SPELL_CATS = ['Protection', 'Cleansing', 'Love', 'Luck & Money', 'Healing', 'Divination', 'Dreams', 'Banishing', 'Moon', 'Everyday', 'Festivals', 'Ancestors', 'Other'];
-const INGR_KINDS = ['Herb', 'Crystal', 'Candle', 'Resin & Oil', 'Kitchen', 'Other'];
+const INGR_KINDS = ['Herb', 'Crystal', 'Candle', 'Resin & Oil', 'Essential Oil', 'Kitchen', 'Other'];
 
 const SEED_SPELLS = [
 ['Salt Threshold Ward', 'Protection', 'Keeps unwanted energy from crossing your door.', 'Any, strongest on a waning moon', 'Salt\nRosemary, dried\nBlack pepper\nSmall bowl',

@@ -27,9 +27,9 @@ function needNote(line) {
   return n.state === 0 ? h('span', { class: 'have' }, ' ✓ have it') : n.state === 1 ? h('span', { class: 'swap' }, ` use ${n.use.title}`) : h('span', { class: 'miss' }, ' missing');
 }
 
-function openShelf(tab) {
-  WM.open({ id: 'shelf', title: 'My Supplies', icon: 'shelf', w: 42, h: 46, again: w => tab && w.tabs.show(tab), build: win => {
-    let q = '', kind = 'All', drawNow = () => {};
+function openShelf(tab, show) {
+  WM.open({ id: 'shelf', title: 'My Supplies', icon: 'shelf', w: 42, h: 46, again: w => { if (show) w.kind(show); if (tab) w.tabs.show(tab); }, build: win => {
+    let q = '', kind = show || 'All', drawNow = () => {}; win.kind = k => { kind = k; q = ''; };
     const have = () => {
       const box = h('div', { class: 'scroll' }), count = h('div', { class: 'status' });
       const draw = () => {

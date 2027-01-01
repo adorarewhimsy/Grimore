@@ -9,6 +9,7 @@ const APPS = {
   shelf: ['My Supplies', 'shelf', () => openShelf()],
   paths: ['Deities and Paths', 'temple', () => openLibrary('paths')],
   ancestors: ['Ancestors', 'ancestors', () => openAncestors()],
+  oils: ['Oils', 'oil', () => openOils()],
   journal: ['Journal', 'journal', () => openLibrary('journal')],
   tarot: ['Tarot', 'tarot', () => openTarot()],
   oracle: ['Oracle', 'oracle', () => openOracle()],
@@ -24,7 +25,7 @@ const APPS = {
   bin: ['Recycle Bin', 'bin', () => openBin()],
   help: ['Help', 'help', () => openHelp()],
 };
-const ON_DESKTOP = ['spells', 'ingredients', 'crystals', 'shelf', 'paths', 'ancestors', 'journal', 'tarot', 'oracle', 'wheel', 'moon', 'sigil', 'school', 'paint', 'pictures', 'voice', 'control', 'bin'];
+const ON_DESKTOP = ['spells', 'ingredients', 'crystals', 'shelf', 'oils', 'paths', 'ancestors', 'journal', 'tarot', 'oracle', 'wheel', 'moon', 'sigil', 'school', 'paint', 'pictures', 'voice', 'control', 'bin'];
 
 const WALLS = { hill: 'Midnight hill', stones: 'Standing stones', forest: 'Moonlit forest', aurora: 'Northern lights', sea: 'Silver sea', cave: 'Crystal cave', window: 'Witch\'s window', circle: 'Rune circle', plain: 'Plain' };
 function wallpaper() {

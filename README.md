@@ -16,6 +16,7 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 | My Supplies | Tick what you own, and see which spells you can cast now, with a substitute, or not yet. |
 | Deities and Paths | 104 pages on Greek, Roman, Celtic, Norse, Egyptian and other traditions, with Christian and Catholic saints, angels, psalms and prayers. |
 | Ancestors | Profiles for family and pets that you fill in, a family tree, an altar log, 15 spells, 8 oils, seven card spreads, and 28 traditions for honoring the dead, mostly Italian and French, with old and newer parts marked and sources named. |
+| Oils | 61 recipes by purpose, 34 essential oils with skin limits, a mixer that checks how strong a blend is, what you can make from your supplies, and a guide. |
 | Journal | Dated entries stamped with that day's moon phase and sign. |
 | Tarot | A diary of cards pulled from your own decks: tap pictures, type names or take a photo, then write about each card. Add your decks with your own meanings, use 49 spreads for everyday questions, moon phases and festivals or make your own, and see which cards and suits keep coming up. All 78 built-in meanings are there too. |
 | Oracle | The same kind of diary for oracle decks. You add the cards and their meanings. |

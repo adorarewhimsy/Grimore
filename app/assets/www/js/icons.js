@@ -50,5 +50,5 @@ const ICONS = {
   saver: `<rect x="5" y="6" width="38" height="28" rx="2" ${g('steel')} ${K}/><rect x="8.5" y="9.5" width="31" height="21" fill="#06070f"/><path d="${PENTA(17, 17, 4)}" fill="#ffe08a"/><path d="M33 13a6 6 0 1 0 2 10 5 5 0 0 1-2-10z" fill="url(#g-moon)"/><path d="M12 27l2-2M24 13l1.5-1.5M22 27l1-1" stroke="var(--hi)" stroke-width="2" stroke-linecap="round"/><path d="M19 34h10l2 7H17z" ${g('steel')} ${K}/>`,
   bell: `<path d="M24 5q12 2 12 16 0 9 6 14H6q6-5 6-14Q12 7 24 5z" ${g('gold')} ${K}/><path d="M19 37a5 5 0 0 0 10 0z" ${g('wood')} ${K}/><path d="M17 15q1-4 5-5" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
 };
-const KIND_ICON = { Herb: 'herb', Crystal: 'crystal', Candle: 'candle', 'Resin & Oil': 'oil', Kitchen: 'kitchen', Other: 'ingredients' };
+const KIND_ICON = { Herb: 'herb', Crystal: 'crystal', Candle: 'candle', 'Resin & Oil': 'oil', 'Essential Oil': 'oil', Kitchen: 'kitchen', Other: 'ingredients' };
 const icon = (name, size = 32) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${ICONS[name] || ICONS.folder}</svg>`;

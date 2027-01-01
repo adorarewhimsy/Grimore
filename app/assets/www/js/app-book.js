@@ -3,7 +3,7 @@
 const MOODS = ['', 'Calm', 'Happy', 'Hopeful', 'Inspired', 'Grateful', 'Powerful', 'Tired', 'Anxious', 'Sad', 'Angry', 'Uncertain'];
 const INGR_FIELDS = [['title', 'Name'], ['kind', 'Kind', INGR_KINDS], ['element', 'Element', ['', 'Earth', 'Air', 'Fire', 'Water', 'Spirit', 'All']], ['planet', 'Planet', ['', 'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Earth']], ['uses', 'Magical uses', 'area'], ['how', 'How to use it', 'area'], ['swap', 'Substitutes, separated by commas', 'area'], ['safety', 'Care and safety', 'area'], ['notes', 'Notes', 'area']];
 const READY = 'I can cast now';
-const SIDES = ['', 'Mother\'s side', 'Father\'s side', 'Both sides'], CULTURES = ['Any family', 'Italian', 'French', 'Our family', 'Other'], OIL_KINDS = ['Ancestors', 'Other'];
+const SIDES = ['', 'Mother\'s side', 'Father\'s side', 'Both sides'], CULTURES = ['Any family', 'Italian', 'French', 'Our family', 'Other'];
 const TYPES = {
   spells: {
     one: 'Spell', title: 'Spellbook', icon: 'spellbook', cat: 'category', cats: SPELL_CATS, name: 'title', untitled: 'Untitled spell',
@@ -37,7 +37,7 @@ const TYPES = {
   },
   oils: {
     one: 'Oil', title: 'Oils', icon: 'oil', cat: 'kind', cats: OIL_KINDS, name: 'title', untitled: 'Untitled oil', star: 'Favorites', sub: x => x.purpose, iconOf: () => 'oil',
-    fields: [['title', 'Name'], ['kind', 'Use', OIL_KINDS], ['purpose', 'What it is for', 'area'], ['base', 'Oil to start with'], ['ingredients', 'What goes in, one per line', 'area'], ['steps', 'How to make it, one step per line', 'area'], ['use', 'How to use it', 'area'], ['safety', 'Care and safety', 'area'], ['notes', 'Notes', 'area']],
+    fields: [['title', 'Name'], ['kind', 'Purpose', OIL_KINDS], ['purpose', 'What it is for', 'area'], ['base', 'Oil to start with'], ['ingredients', 'What goes in, one per line', 'area'], ['moon', 'Best time to make it'], ['steps', 'How to make it, one step per line', 'area'], ['use', 'How to use it', 'area'], ['safety', 'Care and safety', 'area'], ['notes', 'Notes', 'area']],
   },
   customs: {
     one: 'Tradition', title: 'Traditions', icon: 'temple', cat: 'culture', cats: CULTURES, name: 'title', untitled: 'Untitled tradition', star: 'We keep this', sub: x => x.when || x.about, iconOf: () => 'temple',
@@ -57,7 +57,7 @@ const typeOf = (list, x) => list === 'ingredients' && x.kind === 'Crystal' ? 'cr
 const nameOf = (list, x) => x[TYPES[list] ? 'title' : 'name'] || (TYPES[list] ? TYPES[list].untitled : 'Untitled');
 
 function newEntry(list, extra = {}) {
-  const base = { spells: { category: 'Everyday' }, ingredients: { kind: 'Herb' }, journal: { kind: 'Journal', when: Date.now() }, crystals: { kind: 'Crystal' }, paths: { path: 'Other', kind: 'Other' }, ancestors: { kind: 'Family', side: '' }, altar: { when: Date.now(), anc: '' }, oils: { kind: 'Ancestors' }, customs: { culture: 'Our family' } }[list];
+  const base = { spells: { category: 'Everyday' }, ingredients: { kind: 'Herb' }, journal: { kind: 'Journal', when: Date.now() }, crystals: { kind: 'Crystal' }, paths: { path: 'Other', kind: 'Other' }, ancestors: { kind: 'Family', side: '' }, altar: { when: Date.now(), anc: '' }, oils: { kind: 'Other' }, customs: { culture: 'Our family' } }[list];
   return { id: uid(), created: Date.now(), updated: Date.now(), attach: [], ...base, ...extra, isNew: true };
 }
 
@@ -109,6 +109,9 @@ function ingredientFor(line) {
     ingredientFor.key = key;
     ingredientFor.index = live.sort((a, b) => b.title.length - a.title.length).map(i => [i.id, new RegExp(`(^|[^a-z])${i.title.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|[^a-z]|$)`)]);
   }
+  // Drops are always an essential oil, which is not the same thing as the herb.
+  const drop = dropOf(l), oil = drop && ingredientFor.index.find(([, re]) => re.test(drop.name + ' essential oil'));
+  if (oil && / essential oil$/i.test(Store.get('ingredients', oil[0]).title.trim())) return Store.get('ingredients', oil[0]);
   const hit = ingredientFor.index.find(([, re]) => re.test(l));
   return hit && Store.get('ingredients', hit[0]);
 }
@@ -126,9 +129,10 @@ function readPage(list, x, win) {
       x.notes && [h('h2', {}, 'Notes'), h('div', { class: 'note' }, pic('info', 20), h('div', { class: 'text', style: 'font-size:1rem' }, x.notes))]);
   } else if (list === 'ingredients') {
     head = x.uses; chips.push(x.kind, x.element && 'Element: ' + x.element, x.planet && 'Planet: ' + x.planet);
-    const used = x.title ? Store.live('spells').filter(s => lines(s.ingredients).some(l => ingredientFor(l) === x)) : [];
+    const used = x.title ? Store.live('spells').filter(s => lines(s.ingredients).some(l => ingredientFor(l) === x)) : [], oils = x.title ? Store.live('oils').filter(s => oilLines(s).some(l => ingredientFor(l) === x)) : [];
     out.push(sec('How to use it', x.how), x.swap && [h('h2', {}, 'If you do not have it, use'), h('ul', {}, x.swap.split(/[,\n]/).map(s => s.trim()).filter(Boolean).map(s => { const i = ingredientFor(s); return h('li', {}, i && i !== x ? h('button', { class: 'link', onclick: () => openEntry('ingredients', i) }, s) : s, i && i.star && h('span', { class: 'have' }, ' on your shelf')); }))], x.safety && [h('h2', {}, 'Care and safety'), h('div', { class: 'note' }, pic('warn', 20), h('div', {}, x.safety))], sec('Notes', x.notes),
-      used.length && [h('h2', {}, 'Spells that use it'), h('ul', {}, used.map(s => h('li', {}, h('button', { class: 'link', onclick: () => openEntry('spells', s) }, nameOf('spells', s)))))]);
+      used.length > 0 && [h('h2', {}, 'Spells that use it'), h('ul', {}, used.map(s => h('li', {}, h('button', { class: 'link', onclick: () => openEntry('spells', s) }, nameOf('spells', s)))))],
+      oils.length > 0 && [h('h2', {}, 'Oils that use it'), h('ul', {}, oils.map(s => h('li', {}, h('button', { class: 'link', onclick: () => openEntry('oils', s) }, nameOf('oils', s)))))]);
   } else if (list === 'paths') {
     head = x.known; chips.push(x.path, x.kind);
     out.push(sec('About', x.about), sec('Symbols', x.symbols), sec('Ways to honor', x.honor), sec('Days and times', x.days), sec('Words', x.words, h('div', { class: 'words' }, x.words)),
@@ -139,10 +143,7 @@ function readPage(list, x, win) {
     const m = Moon.day(x.when), who = person(x.anc); head = fmtDate(x.when) + ', ' + fmtTime(x.when); chips.push(m.name, `Moon in ${SIGNS[m.sign][0]}`);
     out.push(h('h2', {}, 'For'), who ? h('button', { class: 'link', onclick: () => openEntry('ancestors', who) }, nameOf('ancestors', who)) : h('div', { class: 'text' }, 'All my ancestors'), sec('What I gave', x.given), sec('What I said or asked for', x.asked), sec('What I felt or noticed', x.felt), sec('What happened afterwards', x.later));
   } else if (list === 'oils') {
-    head = x.purpose; chips.push(x.kind);
-    const thing = l => { const i = ingredientFor(l); return h('li', {}, i ? h('button', { class: 'link', onclick: () => openEntry('ingredients', i) }, l) : l, needNote(l)); };
-    out.push((x.base || x.ingredients) && [h('h2', {}, 'What goes in'), h('ul', {}, [x.base, ...lines(x.ingredients)].filter(Boolean).map(thing))], sec('How to make it', x.steps, h('ol', {}, lines(x.steps).map(l => h('li', {}, l)))), sec('How to use it', x.use),
-      x.safety && [h('h2', {}, 'Care and safety'), h('div', { class: 'note' }, pic('warn', 20), h('div', {}, x.safety))], sec('Notes', x.notes));
+    head = x.purpose; chips.push(x.kind, x.moon); out.push(oilPage(x));
   } else if (list === 'customs') {
     head = x.when; chips.push(x.culture);
     out.push(x.about && h('div', { class: 'text' }, x.about), x.old && [h('h2', {}, 'History'), h('div', { class: 'era old' }, h('b', {}, 'Old'), x.old)], x.newer && h('div', { class: 'era new' }, h('b', {}, 'Newer'), x.newer), sec('How to keep it at home', x.how), x.respect && [h('h2', {}, 'Good to know'), h('div', { class: 'note' }, pic('info', 20), h('div', {}, x.respect))], sec('How we do it', x.notes), sec('Where this comes from', x.source));
@@ -230,8 +231,8 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 function picOf(x, T) {
   const own = (x.attach || []).map(a => a.t === 'photos' && attached(a)).find(Boolean);
   if (own) return { src: media(own.files[1]), own };
-  const t = (x.title || '').trim().toLowerCase();
-  return T.fields === INGR_FIELDS && PICS.has(t) ? { src: `pics/${slug(t)}.webp` } : null;
+  const name = (x.title || '').trim().toLowerCase(), eo = / essential oil$/.test(name) && ESSENTIALS.find(o => o.name.toLowerCase() === name.slice(0, -14)), t = eo ? eo.plant.toLowerCase() : name;
+  return T.fields === INGR_FIELDS && PICS.has(t) ? { src: `pics/${slug(t)}.webp`, of: t } : null;
 }
 function rowPic(x, T) { const p = T.fields === INGR_FIELDS || T === TYPES.paths || T.photo ? picOf(x, T) : null; return p ? h('img', { class: 'rpic', src: p.src, alt: '', loading: 'lazy' }) : pic(T.iconOf(x), 32); }
 function bigPic(x, T) {
@@ -239,7 +240,7 @@ function bigPic(x, T) {
   return p ? h('button', { class: 'bpic', 'aria-label': 'See the picture larger', onclick: () => p.own ? openPhoto(p.own) : showPic(x, p) }, h('img', { src: p.src, alt: '' })) : pic(T.iconOf(x), 48);
 }
 function showPic(x, p) {
-  const c = PIC_CREDITS.find(r => r[0].toLowerCase() === x.title.trim().toLowerCase());
+  const c = PIC_CREDITS.find(r => r[0].toLowerCase() === p.of);
   dialog({ title: x.title, width: 27, body: h('div', {}, h('img', { src: p.src, alt: x.title, style: 'width:100%;display:block' }), h('p', { style: 'color:var(--dim);margin-top:.6rem;font-size:.9rem' }, c ? `${c[1]}. Photo: ${c[2]}, ${c[3]}, cropped.${x.kind === 'Herb' ? ' Do not use this picture to identify wild plants.' : ''}` : 'Drawn for Grimore.')) });
 }
 

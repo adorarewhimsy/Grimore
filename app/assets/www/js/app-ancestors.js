@@ -86,7 +86,7 @@ function ancSpells() {
 }
 function ancOils() {
   const box = h('div', { class: 'scroll' });
-  return paneOf(h('button', { class: 'tool', onclick: () => openEntry('oils', newEntry('oils'), true) }, pic('oil', 22), 'New oil'), box, () => fill(box, Store.live('oils').filter(x => x.kind === 'Ancestors').sort(byTitle('oils')).map(x => entryRow('oils', x)),
+  return paneOf(h('button', { class: 'tool', onclick: () => openEntry('oils', newEntry('oils', { kind: 'Ancestors' }), true) }, pic('oil', 22), 'New oil'), box, () => fill(box, Store.live('oils').filter(x => x.kind === 'Ancestors').sort(byTitle('oils')).map(x => entryRow('oils', x)),
     h('div', { class: 'note', style: 'margin:.8rem' }, pic('warn', 22), h('div', {}, 'Drops are essential oils. Test a little on your inner arm first and wait a day. Do not swallow them, and keep them away from pets and children. Ask a doctor first if you are pregnant, nursing, or have asthma or epilepsy. Store blends in a dark, labeled bottle and make new ones after six months.'))));
 }
 let cultureShown = 'All';

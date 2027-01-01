@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${ANDROID_HOME:?Set ANDROID_HOME to your Android SDK}" "${GRIMORE_KEY:?}" "${GRIMORE_KEY_PASS:?}"
 export GRIMORE_KEY_PASS
-VERSION_CODE=${VERSION_CODE:-7} VERSION_NAME=${VERSION_NAME:-1.6}
+VERSION_CODE=${VERSION_CODE:-8} VERSION_NAME=${VERSION_NAME:-1.7}
 BT="$ANDROID_HOME/build-tools/36.0.0" JAR="$ANDROID_HOME/platforms/android-36/android.jar"
 OUT=${OUT:-install/Grimore.apk}
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
