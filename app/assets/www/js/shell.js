@@ -8,6 +8,7 @@ const APPS = {
   crystals: ['Crystals', 'crystal', () => openLibrary('crystals')],
   shelf: ['My Supplies', 'shelf', () => openShelf()],
   paths: ['Deities and Paths', 'temple', () => openLibrary('paths')],
+  ancestors: ['Ancestors', 'ancestors', () => openAncestors()],
   journal: ['Journal', 'journal', () => openLibrary('journal')],
   tarot: ['Tarot', 'tarot', () => openTarot()],
   oracle: ['Oracle', 'oracle', () => openOracle()],
@@ -23,7 +24,7 @@ const APPS = {
   bin: ['Recycle Bin', 'bin', () => openBin()],
   help: ['Help', 'help', () => openHelp()],
 };
-const ON_DESKTOP = ['spells', 'ingredients', 'crystals', 'shelf', 'paths', 'journal', 'tarot', 'oracle', 'wheel', 'moon', 'sigil', 'school', 'paint', 'pictures', 'voice', 'control', 'bin'];
+const ON_DESKTOP = ['spells', 'ingredients', 'crystals', 'shelf', 'paths', 'ancestors', 'journal', 'tarot', 'oracle', 'wheel', 'moon', 'sigil', 'school', 'paint', 'pictures', 'voice', 'control', 'bin'];
 
 const WALLS = { hill: 'Midnight hill', stones: 'Standing stones', forest: 'Moonlit forest', aurora: 'Northern lights', sea: 'Silver sea', cave: 'Crystal cave', window: 'Witch\'s window', circle: 'Rune circle', plain: 'Plain' };
 function wallpaper() {
@@ -121,7 +122,7 @@ function startMenu() {
   shade.append(h('div', { id: 'smenu' },
     h('header', {}, h('div', { class: 'pic', html: EMBLEM(40) }), h('div', {}, Store.settings.name || 'Grimore', h('div', { style: 'font-size:.84rem;font-weight:400' }, `${m.name}, moon in ${SIGNS[m.sign][0]}`))),
     h('div', { class: 'two' },
-      h('div', { class: 'l' }, ['spells', 'ingredients', 'crystals', 'paths', 'journal', 'wheel', 'tarot', 'oracle', 'sigil', 'moon'].map(k => b(k, 32)), h('hr'), h('button', { onclick: go(() => openEntry('journal', newEntry('journal'), true)) }, pic('journal', 32), 'Write in journal')),
+      h('div', { class: 'l' }, ['spells', 'ingredients', 'crystals', 'paths', 'ancestors', 'journal', 'wheel', 'tarot', 'oracle', 'sigil', 'moon'].map(k => b(k, 32)), h('hr'), h('button', { onclick: go(() => openEntry('journal', newEntry('journal'), true)) }, pic('journal', 32), 'Write in journal')),
       h('div', { class: 'r' }, ['shelf', 'paint', 'pictures', 'voice', 'school'].map(k => b(k, 24)), h('hr'), ['search', 'control', 'bin', 'help'].map(k => b(k, 24)))),
     h('footer', {}, Native.lockEnabled() && h('button', { onclick: go(() => { Store.flush(); Native.lockNow(); }) }, pic('lock', 24), 'Lock'), h('button', { onclick: go(turnOff) }, pic('power', 24), 'Turn off'))));
   smenu = layer(shade, () => { smenu = null; $('start').classList.remove('on'); });

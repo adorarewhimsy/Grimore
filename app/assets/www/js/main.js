@@ -1,8 +1,12 @@
 // Starts the app.
 // How many starter entries older versions came with: version 1.0 is step 1, 1.1 is step 2, and 1.2 is step 3.
-const CAME_WITH = { 1: { ingredients: 62, spells: 27 }, 2: { ingredients: 146, spells: 27 }, 3: { ingredients: 146, spells: 60, paths: 104 } }, SEED_STEP = 4;
+const CAME_WITH = { 1: { ingredients: 62, spells: 27 }, 2: { ingredients: 146, spells: 27 }, 3: { ingredients: 146, spells: 60, paths: 104 }, 4: { ingredients: 146, spells: 110, paths: 104 } }, SEED_STEP = 5;
 SEED_SPELLS.push(...WHEEL_SPELLS.trim().split('\n').map(l => { const [title, purpose, moon, things, steps, words, notes] = l.split('|'); return [title, 'Festivals', purpose, moon, things.replaceAll(';', '\n'), steps.replaceAll(';', '\n'), words.replaceAll(' / ', '\n'), notes]; }));
+const splitRows = t => t.trim().split('\n').map(l => l.split('|')), many = s => s.replaceAll(';', '\n');
+SEED_SPELLS.push(...splitRows(ANCESTOR_SPELLS).map(([title, purpose, moon, things, steps, words, notes]) => [title, 'Ancestors', purpose, moon, many(things), many(steps), words.replaceAll(' / ', '\n'), notes]));
 const STARTERS = {
+  oils: ['o', splitRows(ANCESTOR_OILS), ([title, kind, purpose, base, ingredients, steps, use, safety, notes]) => ({ title, kind, purpose, base, ingredients: many(ingredients), steps: many(steps), use, safety, notes })],
+  customs: ['c', splitRows(ANCESTOR_CUSTOMS), ([title, culture, when, about, old, newer, how, respect, source]) => ({ title, culture, when, about, old, newer, how, respect, source, notes: '' })],
   ingredients: ['i', SEED_INGR, ([title, kind, element, planet, uses, how, safety]) => ({ title, kind, element, planet, uses, how, swap: SWAPS[title] || '', safety, notes: '' })],
   spells: ['s', SEED_SPELLS, ([title, category, purpose, moon, ingredients, steps, words, notes]) => ({ title, category, purpose, moon, ingredients, steps, words, notes })],
   paths: ['p', SEED_PATHS, ([title, path, kind, known, about, symbols, honor, days, words, notes]) => ({ title, path, kind, known, about, symbols, honor, days, words: words.replaceAll(' / ', '\n'), notes })],

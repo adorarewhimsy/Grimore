@@ -3,7 +3,7 @@ const { launch } = require('./harness.js'); const assert = require('assert');
 const tests = {
   async 'starter entries load, search and link'({ page }) {
     await page.evaluate(() => openLibrary('spells'));
-    assert.equal(await page.locator('.win .row').count(), 110);
+    assert.equal(await page.locator('.win .row').count(), 125);
     await page.fill('[aria-label="Search Spellbook"]', 'salt thresh'); assert.ok(await page.locator('.win .row').count() < 4);
     await page.click('.win .row:has-text("Salt Threshold Ward")'); await page.click('text=Rosemary, dried');
     assert.ok(await page.locator('.win h1:text-is("Rosemary")').isVisible());
@@ -17,8 +17,8 @@ const tests = {
     await page.click('.tool:has-text("Cast it")'); await page.fill('.f:has-text("What happened") textarea', 'It went well'); await page.waitForTimeout(500);
     assert.ok((await page.evaluate(() => __files['journal.json'])).includes('It went well'));
     await page.evaluate(() => WM.close(WM.active)); await page.waitForTimeout(100); assert.ok(await page.locator('h2:text-is("Cast once")').isVisible());
-    await page.click('.win:not(.off) [aria-label="Move to Recycle Bin"]'); await page.waitForTimeout(150); assert.equal(await page.evaluate(() => Store.live('spells').length), 110);
-    await page.evaluate(() => openBin()); await page.click('text=Restore'); await page.waitForTimeout(100); assert.equal(await page.evaluate(() => Store.live('spells').length), 111);
+    await page.click('.win:not(.off) [aria-label="Move to Recycle Bin"]'); await page.waitForTimeout(150); assert.equal(await page.evaluate(() => Store.live('spells').length), 125);
+    await page.evaluate(() => openBin()); await page.click('text=Restore'); await page.waitForTimeout(100); assert.equal(await page.evaluate(() => Store.live('spells').length), 126);
   },
   async 'an empty new entry leaves nothing behind'({ page }) { await page.evaluate(() => openEntry('journal', newEntry('journal'), true)); await page.evaluate(() => goBack_()); await page.waitForTimeout(450); assert.equal(await page.evaluate(() => Store.data.journal.length), 1); },
   async 'windows drag, resize, maximize, minimize and close with Back'({ page }) {
@@ -98,6 +98,40 @@ const tests = {
     await page.evaluate(() => openTarot('spreads')); assert.equal(await page.locator('.win:not(.off) .row').count(), await page.evaluate(() => SPREADS.length + 2));
     await page.click('.win:not(.off) .row:has-text("The whole wheel")'); assert.equal(await page.locator('.win:not(.off) .board .on').count(), 9); await page.screenshot({ path: '/tmp/p/s-wheel.png' });
   },
+  async 'ancestors: a profile, an offering, a reading and a letter belong together'({ page }) {
+    await page.evaluate(() => openAncestors()); await page.click('text=Add the first one'); await page.waitForTimeout(150); await page.fill('.win:not(.off) .f:has-text("Name") input', 'Nonna <b>Test</b>'); await page.selectOption('[aria-label="Side of the family"]', "Father's side");
+    await page.selectOption('[aria-label="Birthday, month"]', '02'); await page.selectOption('[aria-label="Birthday, day"]', '29'); await page.fill('.f:has-text("Favorite foods") textarea', 'Figs'); await page.waitForTimeout(450);
+    const x = await page.evaluate(() => JSON.parse(__files['ancestors.json'])[0]); assert.deepEqual([x.title, x.side, x.bornDay, x.foods], ['Nonna <b>Test</b>', "Father's side", '02-29', 'Figs']);
+    await page.click('.win:not(.off) .tool:has-text("Read")'); await page.click('.win:not(.off) .btn:text-is("Make an offering")'); await page.fill('.f:has-text("What I gave") textarea', 'Coffee'); await page.fill('.f:has-text("What I felt") textarea', 'Warm'); await page.waitForTimeout(450); await page.evaluate(() => WM.close(WM.active)); await page.waitForTimeout(80);
+    await page.click('.win:not(.off) .btn:text-is("Pull cards")'); await page.click('.win:not(.off) .tool:has-text("Read")').catch(() => {}); await page.evaluate(() => { const r = newReading(); Object.assign(r, { anc: Store.data.ancestors[0].id, question: 'Asked her' }); delete r.isNew; Store.data.readings.push(r); WM.close(WM.active); });
+    await page.waitForTimeout(80); await page.click('.win:not(.off) .btn:text-is("Write a letter")'); await page.fill('.f:has-text("What happened") textarea', 'Dear you'); await page.waitForTimeout(100); await page.evaluate(() => WM.close(WM.active)); await page.waitForTimeout(80);
+    const t = await page.locator('.win:not(.off) .page').textContent(); for (const w of ['Offerings', 'Warm', 'Asked her', 'Letter to Nonna', 'Figs']) assert.ok(t.includes(w), w);
+    await page.evaluate(() => openAncestors('altar')); assert.ok(await page.locator('.win:not(.off) .row:has-text("Warm")').isVisible());
+    assert.deepEqual(await page.evaluate(() => [nextYearly('02-29', +new Date(2027, 2, 1)), nextYearly('02-29', +new Date(2027, 1, 10)), nextYearly('01-08', +new Date(2027, 0, 8, 15))].map(t => new Date(t).toDateString())), ['Tue Feb 29 2028', 'Sun Feb 28 2027', 'Fri Jan 08 2027']);
+  },
+  async 'the family tree links people and refuses loops'({ page }) {
+    await page.evaluate(() => openAncestors('tree')); const name = async n => { await page.click('text=Write a new profile'); await page.fill('[role=dialog] input', n); await page.click('.btn:text-is("OK")'); await page.waitForTimeout(60); };
+    for (const [n, item] of [['Ma', 'Add a parent'], ['Pa', 'Add the other parent']]) { await page.click('[aria-label="Add family to me"]'); await page.click(`text=${item}`); await name(n); }
+    await page.click('[aria-label="Add family to Ma"]'); await page.click('text=Add a parent'); await name('Gran'); await page.click('[aria-label="Add family to Gran"]'); await page.click('text=Add a child'); await name('Aunt');
+    const r = await page.evaluate(() => { const id = n => Store.data.ancestors.find(x => x.title === n).id, t = treeLayout(), c = Object.fromEntries(t.cards.map(x => [x.x.title, x])); return { n: t.cards.length, gens: ['Me', 'Ma', 'Pa', 'Gran', 'Aunt'].map(k => c[k].gen), loop: belowOf(id('Gran')).includes(id('Ma')), me: people().length,
+      clash: t.cards.some((a, i) => t.cards.slice(0, i).some(b => a.gen === b.gen && Math.abs(a.cx - b.cx) < 104)) }; });
+    assert.deepEqual(r, { n: 5, gens: [0, 1, 1, 2, 1], loop: true, me: 4, clash: false });
+    // A big, tangled family still draws: cousins who married, a loop from a bad backup, half brothers.
+    const big = await page.evaluate(() => { const A = (id, o) => Store.data.ancestors.push({ id, title: id, kind: 'Family', attach: [], updated: 2, created: 1, ...o }); Store.data.ancestors = []; A('me', { kind: 'Me', p1: 'a', p2: 'b' }); A('a', { p1: 'c', p2: 'd', partner: 'b' }); A('b', { p1: 'e', p2: 'd' }); A('c', { p1: 'a' }); A('d', { partner: 'c' }); A('e', {}); A('h', { p1: 'd' }); A('k', { p1: 'h' }); A('me2', { p1: 'me' }); A('z', { p1: 'z' });
+      const t = treeLayout(); Store.changed(); return [t.cards.length, t.left.map(x => x.id), new Set(t.cards.map(c => c.x.id)).size, t.cards.some((a, i) => t.cards.slice(0, i).some(b => a.gen === b.gen && Math.abs(a.cx - b.cx) < 104))]; });
+    assert.deepEqual(big, [9, ['z'], 9, false]);
+  },
+  async 'birthdays and anniversaries become reminders and calendar days'({ page }) {
+    const r = await page.evaluate(() => { const d = new Date(Date.now() + 5 * 864e5), md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; Store.add('ancestors', { id: 'n', title: 'Nonna', kind: 'Family', attach: [], bornDay: md, foods: 'Figs' }); Object.assign(Store.settings, { remind: true, remindAhead: [3, 0] });
+      const a = almanac().alerts.filter(x => x.open === 'anc:n'); Store.settings.remindFamily = false; const off = almanac().alerts.filter(x => x.open === 'anc:n').length; return { t: a.map(x => x.title), text: a[0].text, off, on: peopleOn(+d).length, days: a.map(x => Math.round((new Date(x.at).setHours(0, 0, 0, 0) - dayStart(Date.now())) / 864e5)) }; });
+    assert.deepEqual([...new Set(r.t)].sort(), ['Nonna, birthday in 3 days', 'Nonna, birthday today']); assert.deepEqual(r.days.slice(0, 2), [2, 5]); assert.equal(r.text, 'Favorite foods: Figs'); assert.equal(r.off, 0); assert.equal(r.on, 1);
+    await page.evaluate(() => { __target = 'anc:n'; fromNative('open', ''); }); assert.ok(await page.locator('.win:not(.off) h1:text-is("Nonna")').isVisible());
+  },
+  async 'traditions, ancestor spells and oils are complete, and your own can be added'({ page }) {
+    const bad = await page.evaluate(() => { const out = []; for (const x of Store.data.customs) for (const k of ['title', 'culture', 'when', 'about', 'old', 'newer', 'how', 'respect', 'source']) if (!x[k] || (k === 'culture' && !CULTURES.includes(x[k]))) out.push(x.title + ':' + k); for (const x of Store.data.oils) for (const k of ['title', 'purpose', 'base', 'ingredients', 'steps', 'use', 'safety']) if (!x[k]) out.push(x.title + ':' + k); return [out, Store.data.customs.length, Store.data.oils.length, Store.data.spells.filter(s => s.category === 'Ancestors').length]; });
+    assert.deepEqual(bad, [[], 28, 8, 15]); await page.evaluate(() => openAncestors('customs')); await page.selectOption('[aria-label=Show]', 'French'); assert.equal(await page.locator('.win:not(.off) .row').count(), 10); await page.click('.tool:has-text("Write our own")'); await page.fill('.win:not(.off) .f:has-text("Name") input', 'Sunday lunch'); await page.waitForTimeout(450); assert.equal(await page.evaluate(() => JSON.parse(__files['customs.json']).at(-1).culture), 'French');
+    await page.evaluate(() => openSearch()); await page.fill('[aria-label="Search everything"]', 'anaon'); assert.ok(await page.locator('.win:not(.off) .row b:text-is("Night of the Anaon")').isVisible());
+  },
   async 'sigils generate, save, draw over and copy out'({ page }) {
     await page.evaluate(() => openSigils()); await page.fill('[aria-label="Your intention"]', 'I am safe and protected'); assert.equal(await page.locator('.letters .keep').count(), 9);
     for (const m of ['wheel', 'square', 'rune', 'fuse']) { await page.selectOption('[aria-label=Method]', m); assert.ok((await page.locator('.sigbox path').last().getAttribute('d')).length > 50, m); }
@@ -159,15 +193,15 @@ const tests = {
       const r = await a.page.evaluate(() => { openLibrary('crystals'); return { i: JSON.parse(__files['ingredients.json']), s: JSON.parse(__files['spells.json']), p: JSON.parse(__files['paths.json']), set: JSON.parse(__files['settings.json']), crystals: rowsOf('crystals').map(x => x.id), herbs: rowsOf('ingredients').length, j: __files['journal.json'] }; });
       assert.deepEqual(r.i.slice(0, 2), old.slice(0, 2)); assert.deepEqual({ ...r.i[2], swap: undefined }, { ...old[2], swap: undefined }); assert.ok(r.i[2].swap.includes('Sodalite')); assert.equal(r.i[3].uses, 'edited'); assert.ok(r.i[3].star && r.i[3].swap);
       assert.ok(r.crystals.includes('mine') && r.crystals.includes('i22') && !r.crystals.includes('i0')); assert.equal(r.i.length, 4 + 146 - from - (step === 1 ? 1 : 0)); assert.equal(r.crystals.length + r.herbs, r.i.length - 1);
-      assert.deepEqual(r.s.slice(0, 2), spells); assert.equal(r.s.length, 2 + 33 - 1 + 50); assert.equal(r.p.length, 104); assert.equal(r.j, undefined); assert.equal(r.set.seeded, 4); assert.equal(r.set.theme, 'red');
+      assert.deepEqual(r.s.slice(0, 2), spells); assert.equal(r.s.length, 2 + 33 - 1 + 50 + 15); assert.equal(r.p.length, 104); assert.equal(r.j, undefined); assert.equal(r.set.seeded, 5); assert.equal(r.set.theme, 'red');
       assert.equal(new Set(r.i.map(x => x.id)).size, r.i.length); assert.ok(await a.page.locator('.win .row:has-text("fluorite") img').isVisible());
       const again = await a.page.evaluate(() => { const n = Object.values(Store.data).map(l => l.length).join(); seedOnce(); return n === Object.values(Store.data).map(l => l.length).join(); }); assert.ok(again); assert.deepEqual(a.errors, []); await a.browser.close();
     }
   },
-  async 'updating from 1.2 only adds the festival spells'() {
+  async 'updating from 1.2 only adds the festival and ancestor spells'() {
     const a = await launch({ files: { 'settings.json': '{"seeded":3,"wall":"cave","remind":true,"remindWhen":"both"}', 'spells.json': '[{"id":"s0","title":"Mine","updated":9},{"id":"q","title":"yule log wish","steps":"my way"}]', 'paths.json': '[{"id":"p3","title":"Kept","path":"Greek","kind":"God"}]', 'ingredients.json': '[{"id":"i2","title":"Mugwort","kind":"Herb","swap":"","star":true}]' } });
     const r = await a.page.evaluate(() => ({ s: JSON.parse(__files['spells.json']), p: Store.data.paths.length, i: Store.data.ingredients.length, set: Store.settings, ahead: festAhead(), at: spellNamed('Yule Log Wish').steps, scene: !!document.querySelector('#wall svg') }));
-    assert.equal(r.s.length, 51); assert.equal(r.s[0].title, 'Mine'); assert.equal(r.s[2].id, 's60'); assert.equal(r.at, 'my way'); assert.equal(r.p, 1); assert.equal(r.i, 1); assert.equal(r.set.seeded, 4); assert.equal(r.set.wall, 'cave'); assert.ok(r.set.season && r.scene); assert.deepEqual(r.ahead, [1, 0]); assert.deepEqual(a.errors, []); await a.browser.close();
+    assert.equal(r.s.length, 66); assert.equal(r.s[0].title, 'Mine'); assert.equal(r.s[2].id, 's60'); assert.equal(r.at, 'my way'); assert.equal(r.p, 1); assert.equal(r.i, 1); assert.equal(r.set.seeded, 5); assert.equal(r.set.wall, 'cave'); assert.ok(r.set.season && r.scene); assert.deepEqual(r.ahead, [1, 0]); assert.deepEqual(a.errors, []); await a.browser.close();
   },
   async 'festivals fall on the right days'({ page }) {
     const r = await page.evaluate(() => { const d = (id, y) => { const t = new Date(festAt(festivalBy(id), y).at); return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; };
@@ -260,7 +294,7 @@ const tests = {
       const s = Store.data.spells, out = { dry, same, res, again, n: s.length, a: s[0].notes, b: s[1].notes, theme: Store.settings.theme, lists: Object.keys(Store.data) };
       const kept = JSON.stringify(Store.data); out.bad = ['', '{', '{}', '{"spells.json":"[{"}'].map(t => { window.__incoming = t; return mergeBackup(false); }); out.safe = kept === JSON.stringify(Store.data); return out;
     });
-    assert.ok(r.same); assert.equal(r.n, 111); assert.equal(r.a, 'written here'); assert.equal(r.b, 'from backup'); assert.notEqual(r.theme, 'green'); assert.equal(r.res.added, 2); assert.equal(r.res.lost, 1); assert.equal(r.again.added, 1); assert.deepEqual(r.bad, [null, null, null, null]); assert.ok(r.safe);
+    assert.ok(r.same); assert.equal(r.n, 126); assert.equal(r.a, 'written here'); assert.equal(r.b, 'from backup'); assert.notEqual(r.theme, 'green'); assert.equal(r.res.added, 2); assert.equal(r.res.lost, 1); assert.equal(r.again.added, 1); assert.deepEqual(r.bad, [null, null, null, null]); assert.ok(r.safe);
     const a = await launch(); assert.equal(await a.page.evaluate(() => { window.__incoming = JSON.stringify({ 'spells.json': '[{"id":"n1","title":"My own","created":1,"updated":2}]' }); mergeBackup(false); return Store.data.paths.length; }), 104); await a.browser.close();
   },
   async 'a new phone is offered the backup in the folder and gets all of it'({ page }) {

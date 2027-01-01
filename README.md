@@ -10,13 +10,14 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 
 | Icon | What it does |
 | --- | --- |
-| Spellbook | 110 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
+| Spellbook | 125 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
 | Ingredients | Herbs, candles, oils and kitchen items, each with a picture, magical uses, element, planet, substitutes and safety notes. Linked to the spells that use them. |
 | Crystals | 57 crystals, with the same details. |
 | My Supplies | Tick what you own, and see which spells you can cast now, with a substitute, or not yet. |
 | Deities and Paths | 104 pages on Greek, Roman, Celtic, Norse, Egyptian and other traditions, with Christian and Catholic saints, angels, psalms and prayers. |
+| Ancestors | Profiles for family and pets that you fill in, a family tree, an altar log, 15 spells, 8 oils, seven card spreads, and 28 traditions for honoring the dead, mostly Italian and French, with old and newer parts marked and sources named. |
 | Journal | Dated entries stamped with that day's moon phase and sign. |
-| Tarot | A diary of cards pulled from your own decks: tap pictures, type names or take a photo, then write about each card. Add your decks with your own meanings, use 43 spreads for everyday questions, moon phases and festivals or make your own, and see which cards and suits keep coming up. All 78 built-in meanings are there too. |
+| Tarot | A diary of cards pulled from your own decks: tap pictures, type names or take a photo, then write about each card. Add your decks with your own meanings, use 49 spreads for everyday questions, moon phases and festivals or make your own, and see which cards and suits keep coming up. All 78 built-in meanings are there too. |
 | Oracle | The same kind of diary for oracle decks. You add the cards and their meanings. |
 | Wheel of the Year | Four wheels to spin: the classic eight, Christian, Greek and Norse. Each of the 42 festivals has its history, with ancient and modern parts marked, traditions for one person or two, spells, a to-do list and notes kept year by year. |
 | Moon Phases | Tonight's moon, a calendar with the festivals, and a phase guide. Worked out on the phone. |
@@ -26,7 +27,7 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 | My Pictures | Photos kept inside the app, out of your gallery. |
 | Voice Notes | A recorder with a waveform. |
 
-Themes: classic XP blue, purple, blood red and toxic green. There are also wallpapers, startup sounds and screensavers, a home screen widget, and reminders for moons and festivals. The wallpaper can change with the season.
+Themes: classic XP blue, purple, blood red and toxic green. There are also wallpapers, startup sounds and screensavers, a home screen widget, and reminders for moons, festivals and family days. The wallpaper can change with the season.
 
 ## Privacy
 

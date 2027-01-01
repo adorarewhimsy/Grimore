@@ -111,9 +111,16 @@ shadow|Shadow work|For looking at what you keep hidden.|The mask I wear;What it 
   'Magic and spirit': `
 spell|Before a spell|Ask before you cast.|Is now the time;My true reason;What to add;What to be careful of;What the spell may bring|0,1 1,1 2,1 3,1 1.5,0
 deity|A message from a deity|For listening to a god, goddess, saint, angel or guide.|Who is near;What they want me to know;What they ask of me;What they offer;How to honor them|1,0 0,1 1,1 2,1 1,2
-ancestor|Ancestors|For speaking with those who came before.|Who is speaking;The gift I carry from them;The burden I carry from them;What to heal;Their advice|1,0 0,1 2,1 1,1 1,2
 dream|Understanding a dream|Do it while the dream is fresh.|What the dream is about;The feeling beneath it;What it warns of;What it asks me to do|0,0 1,0 0,1 1,1
 deck|Meeting a new deck|An interview with a deck you have just brought home.|Who are you;What are your strengths;What are your limits;What will you teach me;How do we work together|0,0 1,0 2,0 .5,1 1.5,1`,
+  Ancestors: `
+ancestor|Ancestors|For speaking with those who came before.|Who is speaking;The gift I carry from them;The burden I carry from them;What to heal;Their advice|1,0 0,1 2,1 1,1 1,2
+atable|The family table|Like sitting down to supper with them.|Who sits at the head;What they bring to the table;What is not being said;What they want to know;What to pass to the next one|1.5,0 0,1 1,1 2,1 3,1
+alines|Two family lines|One line on each side, and you where they meet.|Strength from my mother's line;Lesson from my mother's line;Strength from my father's line;Lesson from my father's line;What they make in me;What I do with it|0,0 0,1 2,0 2,1 1,1 1,2
+agift|The gift and the knot|For a pattern that runs in the family.|The knot in the line;Who first tied it;How it shows in me;How to untie it;The gift beneath it|0,0 1,0 2,0 .5,1 1.5,1
+aunknown|The unknown one|For an ancestor whose name is lost.|Who you were;What your life was like;What you loved;Why you are close to me;How to remember you|1,0 0,1 2,1 1,1 1,2
+aday|Birthday or anniversary|For the day you remember somebody.|How you are now;What you see in my life;What you would tell me today;What to do in your memory|0,0 1,0 2,0 3,0
+apet|An animal companion|For a pet who has died.|What you gave me;What I gave you;What you want me to know;How you are still near|0,0 1,0 0,1 1,1`,
   'Moon phases': `
 mcres|Waxing crescent spread|New Moon is behind you. Take the first step.|The seed I planted;The first step;What makes me doubt;Who or what helps|0,1 1,1 2,1 1,0|Waxing Crescent
 mfirst|First quarter spread|For the push that comes halfway to full.|What I am building;What is in the way;What to decide;Where my strength is;The next move|0,1 1,1 2,1 .5,0 1.5,0|First Quarter

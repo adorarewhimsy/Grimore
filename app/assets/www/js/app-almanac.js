@@ -20,6 +20,10 @@ function almanac() {
       alerts.push({ at: +new Date(d.getFullYear(), d.getMonth(), d.getDate() - before, S.remindHour), title: `${m.name} ${AHEAD[before][1]}`, text: ready ? `To get ready: ${ready}.` : m.about, open: m.f ? 'fest:' + m.f.id : 'moon' });
     }
   }
+  if (S.remind && S.remindFamily) for (const x of people()) for (const [k, what] of ANC_DAYS) if (x[k]) for (const from of [+today, +dayAt(366)]) for (const before of festAhead()) {
+    const d = new Date(nextYearly(x[k], from)); if (+d >= end) continue;
+    alerts.push({ at: +new Date(d.getFullYear(), d.getMonth(), d.getDate() - before, S.remindHour), title: `${nameOf('ancestors', x)}, ${what} ${AHEAD[before][1]}`, text: x.offer ? 'Offerings: ' + x.offer.replace(/\s+/g, ' ').slice(0, 120) : x.foods ? 'Favorite foods: ' + x.foods.replace(/\s+/g, ' ').slice(0, 120) : 'Light a candle and say their name.', open: 'anc:' + x.id });
+  }
   return { days: Array.from({ length: 400 }, (_, i) => { const d = Moon.day(dayAt(i)); return [key(dayAt(i)), Math.round(d.exact ? { 'New Moon': 0, 'First Quarter': 90, 'Full Moon': 180, 'Last Quarter': 270 }[d.name] : d.angle), d.name, SIGNS[d.sign][0]]; }),
     marks: marks.map(m => [key(m.at), m.name, m.kind]), alerts: alerts.sort((a, b) => a.at - b.at), theme: S.theme, south: !!S.south };
 }
@@ -46,6 +50,7 @@ function openReminders() {
             h('div', { class: 'cols' }, h('label', { class: 'f' }, h('b', {}, 'Moons'), combo([['day', 'On the day'], ['before', 'The day before'], ['both', 'Both days']], S.remindWhen, v => { Store.set('remindAhead', festAhead()); set('remindWhen')(v); }, 'Remind me')),
               h('label', { class: 'f' }, h('b', {}, 'Around'), combo(Array.from({ length: 24 }, (_, i) => [String(i), fmtTime(new Date(2027, 0, 1, i))]), String(S.remindHour), v => set('remindHour')(+v), 'Around'))),
             h('h3', { style: 'margin:.4rem 0' }, 'Festivals'), Object.entries(WHEELS).map(([k, n]) => check(n, S[REMIND_WHEEL[k]], set(REMIND_WHEEL[k]))),
+            h('h3', { style: 'margin:.7rem 0 .4rem' }, 'Ancestors'), check('Birthdays and death anniversaries', S.remindFamily, set('remindFamily')), dim('Their names show in the notification.'),
             h('h3', { style: 'margin:.7rem 0 .4rem' }, 'How far ahead'), dim('Pick as many as you like.'), [7, 3, 1, 0].map(d => check(AHEAD[d][0], festAhead().includes(d), v => set('remindAhead')([...festAhead().filter(x => x !== d), ...(v ? [d] : [])].sort((a, b) => b - a)))),
             dim(next ? `Next: ${next.title.replace(/ (today|tomorrow|in 3 days|in a week)$/, '')}. You will hear about it on ${fmtDate(next.at)}, around ${fmtTime(next.at)}.` : 'Nothing is chosen, so no reminders will come.'),
             h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => Native.testReminder() }, 'Send a test'), h('button', { class: 'btn', onclick: () => set('remind')(false) }, 'Turn off'))]),
@@ -63,7 +68,7 @@ const TARGETS = { moon: () => openMoon(), spell: () => openEntry('spells', newEn
 let started = false;
 function goToTarget() {
   if (!started || $('login') || Native.isLocked()) return;
-  const want = Native.launchTarget(), fest = want.startsWith('fest:') && festivalBy(want.slice(5)), t = fest ? () => openFestival(fest) : TARGETS[want];
+  const want = Native.launchTarget(), fest = want.startsWith('fest:') && festivalBy(want.slice(5)), who = want.startsWith('anc:') && person(want.slice(4)), t = who ? () => openEntry('ancestors', who) : fest ? () => openFestival(fest) : TARGETS[want];
   if (t) { Saver.hide(); while (layers.length) layers[layers.length - 1].close(); t(); }
 }
 phone.addEventListener('open', goToTarget);

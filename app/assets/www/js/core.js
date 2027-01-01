@@ -34,8 +34,8 @@ function waitFor(...types) {
 }
 
 // ---- Saving ----
-const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings', 'paths', 'decks', 'layouts'];
-const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true, tune: 'dream', saver: 'stars', saverWait: 2, remind: null, remindFull: true, remindNew: true, remindSabbat: true, remindWhen: 'day', remindHour: 9, remindAhead: null, remindChristian: false, remindGreek: false, remindNorse: false, wheel: 'classic', midpoints: false, season: true };
+const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings', 'paths', 'decks', 'layouts', 'ancestors', 'altar', 'oils', 'customs'];
+const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true, tune: 'dream', saver: 'stars', saverWait: 2, remind: null, remindFull: true, remindNew: true, remindSabbat: true, remindWhen: 'day', remindHour: 9, remindAhead: null, remindChristian: false, remindGreek: false, remindNorse: false, remindFamily: true, wheel: 'classic', midpoints: false, season: true };
 const Store = {
   data: {}, settings: {}, tarot: {}, practice: {}, wheel: {}, timers: {}, listeners: new Set(), broken: [],
   read(name, fallback) {
@@ -245,7 +245,7 @@ function growing(props) {
 }
 function tabs(list, start) {
   const head = h('div', { class: 'tabs', role: 'tablist' }), body = h('div', { class: 'pane' });
-  const show = k => { [...head.children].forEach((b, i) => { b.classList.toggle('on', list[i][0] === k); b.setAttribute('aria-selected', list[i][0] === k); }); fill(body, list.find(t => t[0] === k)[2]()); el.current = k; };
+  const show = k => { [...head.children].forEach((b, i) => { b.classList.toggle('on', list[i][0] === k); b.setAttribute('aria-selected', list[i][0] === k); }); fill(body, list.find(t => t[0] === k)[2]()); el.current = k; const on = head.querySelector('.on'); head.scrollLeft = on.offsetLeft - head.offsetLeft - (head.clientWidth - on.offsetWidth) / 2; };
   head.append(...list.map(([k, label]) => h('button', { role: 'tab', onclick: () => show(k) }, label)));
   const el = h('div', { class: 'pane' }, head, body);
   el.show = show; show(start || list[0][0]);
