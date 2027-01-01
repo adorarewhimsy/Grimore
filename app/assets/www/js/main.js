@@ -1,20 +1,31 @@
 // Starts the app.
-const INGR_IN_V1 = 62; // how many starter ingredients version 1.0 came with
-const starterIngredients = (from, t) => SEED_INGR.slice(from).map(([title, kind, element, planet, uses, how, safety], i) => ({ id: 'i' + (from + i), created: t, updated: t, attach: [], starter: true, title, kind, element, planet, uses, how, safety, notes: '' }));
+// How many starter entries older versions came with: version 1.0 is step 1, and 1.1 is step 2.
+const CAME_WITH = { 1: { ingredients: 62, spells: 27 }, 2: { ingredients: 146, spells: 27 } }, SEED_STEP = 3;
+const STARTERS = {
+  ingredients: ['i', SEED_INGR, ([title, kind, element, planet, uses, how, safety]) => ({ title, kind, element, planet, uses, how, swap: SWAPS[title] || '', safety, notes: '' })],
+  spells: ['s', SEED_SPELLS, ([title, category, purpose, moon, ingredients, steps, words, notes]) => ({ title, category, purpose, moon, ingredients, steps, words, notes })],
+  paths: ['p', SEED_PATHS, ([title, path, kind, known, about, symbols, honor, days, words, notes]) => ({ title, path, kind, known, about, symbols, honor, days, words: words.replaceAll(' / ', '\n'), notes })],
+};
 /** Fills a new grimoire, or adds only what is new to one that already exists. Nothing already there is changed. */
 function seedOnce() {
   const S = Store.settings, t = Date.now(), base = { created: t, updated: t, attach: [], starter: true };
-  if (S.seeded >= 2 || Store.broken.length) return;
-  if (!S.seeded) {
-    Store.data.spells.push(...SEED_SPELLS.map(([title, category, purpose, moon, ingredients, steps, words, notes], i) => ({ id: 's' + i, ...base, title, category, purpose, moon, ingredients, steps, words, notes })));
-    Store.data.journal.push({ id: 'j0', ...base, title: SEED_JOURNAL[0], body: SEED_JOURNAL[1], kind: 'Journal', mood: '', when: t });
+  if (Store.broken.length) return;
+  if (!(S.seeded >= SEED_STEP)) {
+    const from = CAME_WITH[S.seeded] || {}; let ok = true;
+    for (const [list, [prefix, rows, make]] of Object.entries(STARTERS)) {
+      // Skip anything the person has already written about themselves, and anything added by an interrupted start.
+      const have = new Set(Store.data[list].flatMap(x => [x.id, (x.title || '').trim().toLowerCase()])), first = from[list] || 0;
+      Store.data[list].push(...rows.slice(first).map((r, i) => ({ id: prefix + (first + i), ...base, attach: [], ...make(r) })).filter(x => !have.has(x.id) && !have.has(x.title.toLowerCase())));
+      ok = Store.write(list) && ok;
+    }
+    if (!S.seeded && !Store.get('journal', 'j0')) { Store.data.journal.push({ id: 'j0', ...base, title: SEED_JOURNAL[0], body: SEED_JOURNAL[1], kind: 'Journal', mood: '', when: t }); ok = Store.write('journal') && ok; }
+    // Mark it done only once the entries are safely written.
+    if (ok) { S.seeded = SEED_STEP; Store.write('settings'); }
   }
-  // Skip anything the person has already written about themselves, and anything added by an interrupted start.
-  const have = new Set(Store.data.ingredients.flatMap(x => [x.id, (x.title || '').trim().toLowerCase()]));
-  Store.data.ingredients.push(...starterIngredients(S.seeded ? INGR_IN_V1 : 0, t).filter(x => !have.has(x.id) && !have.has(x.title.toLowerCase())));
-  // Mark it done only once the entries are safely written.
-  const ok = Store.write('ingredients') && (S.seeded || (Store.write('spells') && Store.write('journal')));
-  if (ok) { S.seeded = 2; Store.write('settings'); }
+  // Entries from before version 1.2 have no substitutes yet. Only that empty field is filled in.
+  const known = Object.fromEntries(Object.entries(SWAPS).map(([k, v]) => [k.toLowerCase(), v])); let filled = false;
+  for (const x of Store.data.ingredients) { const v = x.swap === undefined && known[(x.title || '').trim().toLowerCase()]; if (v) { x.swap = v; filled = true; } }
+  if (filled) Store.write('ingredients');
 }
 function layout() { desktopIcons(); WM.placeAll(); }
 
@@ -33,11 +44,15 @@ function onResize() {
 window.goBack_ = () => {
   if ($('login') || $('boot').firstChild) return false;
   if ($('busy')) return true;
+  if (Saver.hide()) return true;
   if (layers.length) { layers[layers.length - 1].close(); return true; }
   const w = WM.active;
   if (w) { if (!(w.back && w.back())) WM.close(w); return true; }
   return false;
 };
+
+/** Ask about reminders once, and again on a new phone where a backup had them on. */
+function wantsAsking() { const i = JSON.parse(Native.notifyInfo()), r = Store.settings.remind; return i.can && (r === null || (r && !i.allowed)); }
 
 async function start() {
   Native.deleteMedia('copy.png');
@@ -46,13 +61,17 @@ async function start() {
   wallpaper(); tray(); onResize();
   const boot = bootScreen(); Sound.play('boot');
   await boot;
+  started = true; Saver.poke(); shareAlmanac();
   const m = Moon.day(Date.now()), next = Moon.upcoming(Date.now(), 4).find(p => p.name === 'Full Moon' || p.name === 'New Moon');
   if (Store.broken.length) msgBox({ icon: 'warn', title: 'Grimore', text: `Part of your grimoire could not be read: ${Store.broken.join(', ')}. The damaged file is kept when you next save. If you have a backup, you can restore it from Control Panel.` });
   const said = sessionStorage.getItem('restored'), b = JSON.parse(Native.backupInfo());
   sessionStorage.removeItem('restored');
   if (said) msgBox({ icon: 'disk', title: 'Restore', text: said });
-  else if (b.note) balloon('Your grimoire was not backed up', b.note, openBackup, 'warn');
+  else if (wantsAsking() && !Store.broken.length) {
+    if (await msgBox({ icon: 'bell', title: 'Reminders', text: 'Would you like a notification on full moons, new moons and sabbats? You can choose which ones, and the time, in Control Panel.', buttons: [['Turn on', true, true], ['No thanks', null]] })) await turnOnReminders(); else Store.set('remind', false);
+  } else if (b.note) balloon('Your grimoire was not backed up', b.note, openBackup, 'warn');
   else setTimeout(() => { if (!layers.length && !WM.wins.length) balloon(`${m.name} in ${SIGNS[m.sign][0]}`, `${PHASES[m.name][0]}. ${next.name} is ${inDays(next.at)}.`, openMoon); }, 700);
+  goToTarget();
 }
 
 $('start').addEventListener('click', startMenu);
@@ -64,6 +83,8 @@ phone.addEventListener('locked', e => { loginScreen(); if (e.detail === 'away') 
 addEventListener('resize', onResize);
 addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,.page')) e.preventDefault(); });
 setInterval(() => tray(), 15000);
+// Pictures in the home screen widget and the dates of reminders follow these settings.
+phone.addEventListener('pause', () => Saver.hide());
 
 // Hold the desktop for its menu.
 {

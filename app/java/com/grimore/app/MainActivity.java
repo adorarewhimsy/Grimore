@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     private static final String TAG = "Grimore";
     private static final String HOST = "grimore.local";
     private static final long RELOCK_MS = 60_000;
-    private static final int REQ_PICK = 1, REQ_CAMERA = 2, REQ_EXPORT = 3, REQ_IMPORT = 4, REQ_COPY = 5, REQ_MIC = 6, REQ_FOLDER = 7;
+    private static final int REQ_PICK = 1, REQ_CAMERA = 2, REQ_EXPORT = 3, REQ_IMPORT = 4, REQ_COPY = 5, REQ_MIC = 6, REQ_FOLDER = 7, REQ_NOTIFY = 8;
 
     private WebView web;
     private Vault vault;
@@ -60,6 +60,8 @@ public class MainActivity extends Activity {
     private MediaRecorder recorder;
     private String recordingId;
     private String copyId;
+    private boolean keepAwake;
+    private volatile String target = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -69,6 +71,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("grimore", MODE_PRIVATE);
         locked = prefs.getBoolean("lock", false);
         applySecureFlag();
+        if (state == null) readTarget(getIntent());
 
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(0xFF08080C);
@@ -112,6 +115,33 @@ public class MainActivity extends Activity {
             if (web != null) web.evaluateJavascript(
                 "window.fromNative&&fromNative(" + JSONObject.quote(event) + "," + JSONObject.quote(detail == null ? "" : detail) + ")", null);
         });
+    }
+
+    /** The widget and notifications say which window to open. */
+    private void readTarget(Intent i) {
+        String t = i == null ? null : i.getStringExtra("open");
+        // Coming back through the list of recent apps repeats the old intent, which has already been followed.
+        if (t != null && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) target = t;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        readTarget(i);
+        tell("open", "");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        tell("resume", "");
+    }
+
+    /** The screen stays on while recording, and while the page is waiting for its screensaver. */
+    private void applyAwake() {
+        if (recorder != null || keepAwake) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     @Override
@@ -295,6 +325,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        if (req == REQ_NOTIFY) { tell("notify", Reminders.allowed(this) ? "yes" : "no"); return; }
         if (req != REQ_MIC) return;
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startRecorder();
         else tell("recfail", "Grimore needs the microphone permission to record. You can allow it in the phone's Settings, under Apps.");
@@ -313,7 +344,7 @@ public class MainActivity extends Activity {
             r.setOutputFile(vault.mediaFile(recordingId));
             r.prepare();
             r.start();
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            applyAwake();
             tell("recording", recordingId);
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Recording failed", e);
@@ -327,7 +358,7 @@ public class MainActivity extends Activity {
         MediaRecorder r = recorder;
         recorder = null;
         if (r == null) return false;
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        applyAwake();
         try {
             r.stop();
             return true;
@@ -482,6 +513,28 @@ public class MainActivity extends Activity {
             Vibrator v = getSystemService(Vibrator.class);
             if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(ms, 200)), VibrationEffect.DEFAULT_AMPLITUDE));
         }
+        @JavascriptInterface public void keepAwake(boolean on) { runOnUiThread(() -> { keepAwake = on; applyAwake(); }); }
+        @JavascriptInterface public void putAlmanac(String json) { Reminders.save(getApplicationContext(), json); }
+        @JavascriptInterface public String notifyInfo() {
+            boolean pin = getSystemService(android.appwidget.AppWidgetManager.class).isRequestPinAppWidgetSupported();
+            return "{\"can\":true,\"allowed\":" + Reminders.allowed(MainActivity.this) + ",\"widget\":" + pin + "}";
+        }
+        @JavascriptInterface public void askNotify() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+                else tell("notify", Reminders.allowed(MainActivity.this) ? "yes" : "no");
+            });
+        }
+        @JavascriptInterface public void testReminder() {
+            Reminders.show(getApplicationContext(), "This is a test", "Your moon and sabbat reminders will look like this.", 1);
+        }
+        @JavascriptInterface public void pinWidget() {
+            getSystemService(android.appwidget.AppWidgetManager.class).requestPinAppWidget(
+                new android.content.ComponentName(MainActivity.this, MoonWidget.class), null, null);
+        }
+        /** Which window to open, told once. */
+        @JavascriptInterface public String launchTarget() { String t = target; target = ""; return t; }
         @JavascriptInterface public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
     }
 }

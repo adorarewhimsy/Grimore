@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:clipToOutline="true" android:theme="@android:style/Theme.DeviceDefault">
+    <LinearLayout android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="26dp"
+        android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="10dp" android:background="@drawable/bar_blue">
+        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_moon" android:importantForAccessibility="no" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Grimore"
+            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:maxLines="1" android:shadowColor="#000000" android:shadowDx="1" android:shadowDy="1" android:shadowRadius="2" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+        <ImageView android:id="@+id/moon" android:layout_width="72dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/phase" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="17sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/sign" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C9CAD6" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/next1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFE08A" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/next2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFE08A" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/buttons" android:layout_width="match_parent" android:layout_height="40dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingBottom="7dp">
+        <TextView android:id="@+id/b_spell" style="@style/WidgetButton" android:text="Spell" android:contentDescription="New spell" />
+        <TextView android:id="@+id/b_journal" style="@style/WidgetButton" android:text="Journal" android:contentDescription="New journal entry" />
+        <TextView android:id="@+id/b_voice" style="@style/WidgetButton" android:text="Voice" android:contentDescription="Voice notes" />
+        <TextView android:id="@+id/b_sigil" style="@style/WidgetButton" android:text="Sigil" android:contentDescription="Sigil generator" />
+    </LinearLayout>
+</LinearLayout>

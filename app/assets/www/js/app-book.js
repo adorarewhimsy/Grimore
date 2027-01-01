@@ -1,6 +1,8 @@
 // Spells, ingredients and journal entries share one library window, one reading page and one form.
 
 const MOODS = ['', 'Calm', 'Happy', 'Hopeful', 'Inspired', 'Grateful', 'Powerful', 'Tired', 'Anxious', 'Sad', 'Angry', 'Uncertain'];
+const INGR_FIELDS = [['title', 'Name'], ['kind', 'Kind', INGR_KINDS], ['element', 'Element', ['', 'Earth', 'Air', 'Fire', 'Water', 'Spirit', 'All']], ['planet', 'Planet', ['', 'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Earth']], ['uses', 'Magical uses', 'area'], ['how', 'How to use it', 'area'], ['swap', 'Substitutes, separated by commas', 'area'], ['safety', 'Care and safety', 'area'], ['notes', 'Notes', 'area']];
+const READY = 'I can cast now';
 const TYPES = {
   spells: {
     one: 'Spell', title: 'Spellbook', icon: 'spellbook', cat: 'category', cats: SPELL_CATS, name: 'title', untitled: 'Untitled spell',
@@ -8,9 +10,19 @@ const TYPES = {
     fields: [['title', 'Name'], ['category', 'Category', SPELL_CATS], ['purpose', 'What it is for', 'area'], ['moon', 'Best time or moon phase'], ['ingredients', 'Ingredients, one per line', 'area'], ['steps', 'Steps, one per line', 'area'], ['words', 'Words to say', 'area'], ['notes', 'Notes', 'area']],
   },
   ingredients: {
-    one: 'Ingredient', title: 'Ingredients', icon: 'ingredients', cat: 'kind', cats: INGR_KINDS, name: 'title', untitled: 'Untitled ingredient',
+    one: 'Ingredient', title: 'Ingredients', icon: 'ingredients', cat: 'kind', cats: INGR_KINDS.filter(k => k !== 'Crystal'), only: x => x.kind !== 'Crystal', name: 'title', untitled: 'Untitled ingredient',
     sub: x => x.uses, iconOf: x => KIND_ICON[x.kind] || 'ingredients', star: 'On my shelf',
-    fields: [['title', 'Name'], ['kind', 'Kind', INGR_KINDS], ['element', 'Element', ['', 'Earth', 'Air', 'Fire', 'Water', 'Spirit', 'All']], ['planet', 'Planet', ['', 'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Earth']], ['uses', 'Magical uses', 'area'], ['how', 'How to use it', 'area'], ['safety', 'Care and safety', 'area'], ['notes', 'Notes', 'area']],
+    fields: INGR_FIELDS,
+  },
+  // Crystals are kept in the same saved list as ingredients, so spells and backups treat them alike. They only have their own window.
+  crystals: {
+    of: 'ingredients', only: x => x.kind === 'Crystal', one: 'Crystal', title: 'Crystals', icon: 'crystal', cat: 'element', cats: ['Earth', 'Air', 'Fire', 'Water', 'Spirit'], name: 'title', untitled: 'Untitled crystal',
+    sub: x => x.uses, iconOf: x => KIND_ICON[x.kind] || 'crystal', star: 'On my shelf', fields: INGR_FIELDS,
+  },
+  paths: {
+    one: 'Page', title: 'Deities and Paths', icon: 'temple', cat: 'path', cats: PATHS, name: 'title', untitled: 'Untitled page',
+    sub: x => x.known || x.kind, iconOf: x => BEING_ICON[x.kind] || 'temple', star: 'My practice',
+    fields: [['title', 'Name'], ['path', 'Path', PATHS], ['kind', 'Kind', BEING_KINDS], ['known', 'Known for', 'area'], ['about', 'About', 'area'], ['symbols', 'Symbols', 'area'], ['honor', 'Ways to honor', 'area'], ['days', 'Days and times', 'area'], ['words', 'Words to say', 'area'], ['notes', 'Notes', 'area']],
   },
   journal: {
     one: 'Journal entry', title: 'Journal', icon: 'journal', cat: 'kind', cats: ['Journal', 'Ritual', 'Dream', 'Divination', 'Gratitude', 'Lesson'], name: 'title', untitled: 'Untitled entry',
@@ -18,10 +30,15 @@ const TYPES = {
     fields: [['title', 'Title'], ['when', 'Date and time', 'when'], ['kind', 'Kind', ['Journal', 'Ritual', 'Dream', 'Divination', 'Gratitude', 'Lesson']], ['mood', 'Mood', MOODS], ['body', 'What happened', 'area']],
   },
 };
+const BEING_ICON = { Path: 'temple', Goddess: 'deity', God: 'deity', Spirit: 'spirit', Angel: 'angel', Saint: 'saint', Scripture: 'spellbook', Prayer: 'candle', Practice: 'candle' };
+/** The saved list behind a window, the entries a window shows, and the window an entry belongs to. */
+const listOf = key => TYPES[key].of || key;
+const rowsOf = key => Store.live(listOf(key)).filter(TYPES[key].only || (() => true));
+const typeOf = (list, x) => list === 'ingredients' && x.kind === 'Crystal' ? 'crystals' : list;
 const nameOf = (list, x) => x[TYPES[list] ? 'title' : 'name'] || (TYPES[list] ? TYPES[list].untitled : 'Untitled');
 
 function newEntry(list, extra = {}) {
-  const base = { spells: { category: 'Everyday' }, ingredients: { kind: 'Herb' }, journal: { kind: 'Journal', when: Date.now() } }[list];
+  const base = { spells: { category: 'Everyday' }, ingredients: { kind: 'Herb' }, journal: { kind: 'Journal', when: Date.now() }, crystals: { kind: 'Crystal' }, paths: { path: 'Other', kind: 'Other' } }[list];
   return { id: uid(), created: Date.now(), updated: Date.now(), attach: [], ...base, ...extra, isNew: true };
 }
 
@@ -33,30 +50,30 @@ function openLibrary(list, filter) {
     build: win => {
       let cat = filter || 'All', q = '';
       const box = h('div', { class: 'scroll' }), side = h('div', { class: 'tasks' }), status = h('div', { class: 'status' });
-      const cats = () => ['All', T.star, ...T.cats];
-      const inCat = (x, c) => c === 'All' || (c === T.star ? x.star : x[T.cat] === c);
+      const cats = () => ['All', T.star, ...(list === 'spells' ? [READY] : []), ...T.cats];
+      const inCat = (x, c) => c === 'All' || (c === T.star ? x.star : c === READY ? spellState(x).worst < 2 : x[T.cat] === c);
       const sel = h('div', { class: 'narrow', style: 'flex:1;min-width:8rem' });
       const draw = () => {
-        const all = Store.live(list), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const all = rowsOf(list), words = q.toLowerCase().split(/\s+/).filter(Boolean);
         const hit = all.filter(x => inCat(x, cat) && words.every(w => T.fields.some(([k]) => String(x[k] || '').toLowerCase().includes(w))));
-        if (list === 'journal') hit.sort((a, b) => b.when - a.when); else hit.sort((a, b) => nameOf(list, a).localeCompare(nameOf(list, b)));
+        if (list === 'journal') hit.sort((a, b) => b.when - a.when); else if (list === 'paths') hit.sort((a, b) => PATHS.indexOf(a.path) - PATHS.indexOf(b.path) || (b.kind === 'Path') - (a.kind === 'Path') || nameOf(list, a).localeCompare(nameOf(list, b))); else hit.sort((a, b) => nameOf(list, a).localeCompare(nameOf(list, b)));
         let last = '';
         fill(box, ...hit.flatMap(x => {
           const g = list === 'journal' ? fmtDate(x.when, { month: 'long', year: 'numeric' }) : x[T.cat], out = [];
-          if (list === 'journal' && g !== last) out.push(h('div', { class: 'group' }, last = g));
-          out.push(h('button', { class: 'row', onclick: () => openEntry(list, x) }, pic(T.iconOf(x), 32),
+          if ((list === 'journal' || list === 'paths') && g !== last) out.push(h('div', { class: 'group' }, last = g));
+          out.push(h('button', { class: 'row', onclick: () => openEntry(listOf(list), x) }, rowPic(x, T),
             h('div', {}, h('b', {}, nameOf(list, x)), h('small', {}, list === 'journal' ? fmtDate(x.when, { weekday: 'short', day: 'numeric', month: 'short' }) + (T.sub(x) ? ', ' + T.sub(x) : '') : T.sub(x))),
             x.star && h('span', { class: 'side', 'aria-label': T.star }, '★')));
           return out;
         }));
         if (!hit.length) fill(box, all.length && (q || cat !== 'All')
           ? empty('search', q ? `Nothing here matches "${q}".` : `Nothing in ${cat} yet.`, h('button', { class: 'btn', onclick: () => { q = ''; find.value = ''; cat = 'All'; redraw(); } }, 'Show all'))
-          : empty(T.icon, `Your ${T.title.toLowerCase()} is empty.`, h('button', { class: 'btn main', onclick: add }, 'Write the first one')));
+          : empty(T.icon, `Nothing in ${T.title} yet.`, h('button', { class: 'btn main', onclick: add }, 'Write the first one')));
         fill(status, h('span', {}, hit.length === all.length ? plural(all.length, list === 'journal' ? 'entry' : T.one.toLowerCase()) : `${hit.length} of ${all.length}`));
         fill(side, h('div', { class: 'box' }, h('h3', {}, T.cat === 'kind' ? 'Kinds' : 'Categories'), cats().map(c => h('button', { class: c === cat ? 'on' : '', onclick: () => { cat = c; redraw(); } }, c, h('span', {}, String(all.filter(x => inCat(x, c)).length))))));
       };
       const redraw = () => { fill(sel, combo(cats(), cat, v => { cat = v; redraw(); }, 'Show')); draw(); };
-      const add = () => openEntry(list, newEntry(list, T.cats.includes(cat) ? { [T.cat]: cat } : {}), true);
+      const add = () => openEntry(listOf(list), newEntry(list, T.cats.includes(cat) ? { [T.cat]: cat } : {}), true);
       const find = h('input', { placeholder: 'Search', 'aria-label': 'Search ' + T.title, oninput: e => { q = e.target.value; draw(); } });
       win.pick = c => { cat = c; redraw(); };
       sel.append(combo(cats(), cat, v => { cat = v; redraw(); }, 'Show'));
@@ -68,28 +85,35 @@ function openLibrary(list, filter) {
 
 /** Any ingredient line that names something in the ingredient list becomes a link to it. */
 function ingredientFor(line) {
-  const l = line.toLowerCase();
-  return Store.live('ingredients').filter(i => i.title).sort((a, b) => b.title.length - a.title.length).find(i => {
-    const n = i.title.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return new RegExp(`(^|[^a-z])${n}(s|[^a-z]|$)`).test(l);
-  });
+  const l = line.toLowerCase(), live = Store.live('ingredients').filter(i => (i.title || '').trim()), key = live.map(i => i.id + i.title).join('|');
+  if (ingredientFor.key !== key) {
+    ingredientFor.key = key;
+    ingredientFor.index = live.sort((a, b) => b.title.length - a.title.length).map(i => [i.id, new RegExp(`(^|[^a-z])${i.title.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|[^a-z]|$)`)]);
+  }
+  const hit = ingredientFor.index.find(([, re]) => re.test(l));
+  return hit && Store.get('ingredients', hit[0]);
 }
 
 function readPage(list, x, win) {
-  const T = TYPES[list], sec = (t, v, el) => v && [h('h2', {}, t), el || h('div', { class: 'text' }, v)], lines = s => (s || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const T = TYPES[typeOf(list, x)], sec = (t, v, el) => v && [h('h2', {}, t), el || h('div', { class: 'text' }, v)], lines = s => (s || '').split('\n').map(l => l.trim()).filter(Boolean);
   const out = [], chips = [];
   let head = '';
   if (list === 'spells') {
     head = x.purpose; chips.push(x.category, x.moon);
     out.push(
-      sec('Ingredients', x.ingredients, h('ul', {}, lines(x.ingredients).map(l => { const i = ingredientFor(l); return h('li', {}, i ? h('button', { class: 'link', onclick: () => openEntry('ingredients', i) }, l) : l); }))),
+      sec('Ingredients', x.ingredients, h('ul', {}, lines(x.ingredients).map(l => { const i = ingredientFor(l); return h('li', {}, i ? h('button', { class: 'link', onclick: () => openEntry('ingredients', i) }, l) : l, needNote(l)); }))),
       sec('Steps', x.steps, h('ol', {}, lines(x.steps).map(l => h('li', {}, l)))),
       sec('Words', x.words, h('div', { class: 'words' }, x.words)),
       x.notes && [h('h2', {}, 'Notes'), h('div', { class: 'note' }, pic('info', 20), h('div', { class: 'text', style: 'font-size:1rem' }, x.notes))]);
   } else if (list === 'ingredients') {
     head = x.uses; chips.push(x.kind, x.element && 'Element: ' + x.element, x.planet && 'Planet: ' + x.planet);
     const used = x.title ? Store.live('spells').filter(s => lines(s.ingredients).some(l => ingredientFor(l) === x)) : [];
-    out.push(sec('How to use it', x.how), x.safety && [h('h2', {}, 'Care and safety'), h('div', { class: 'note' }, pic('warn', 20), h('div', {}, x.safety))], sec('Notes', x.notes),
+    out.push(sec('How to use it', x.how), x.swap && [h('h2', {}, 'If you do not have it, use'), h('ul', {}, x.swap.split(/[,\n]/).map(s => s.trim()).filter(Boolean).map(s => { const i = ingredientFor(s); return h('li', {}, i && i !== x ? h('button', { class: 'link', onclick: () => openEntry('ingredients', i) }, s) : s, i && i.star && h('span', { class: 'have' }, ' on your shelf')); }))], x.safety && [h('h2', {}, 'Care and safety'), h('div', { class: 'note' }, pic('warn', 20), h('div', {}, x.safety))], sec('Notes', x.notes),
       used.length && [h('h2', {}, 'Spells that use it'), h('ul', {}, used.map(s => h('li', {}, h('button', { class: 'link', onclick: () => openEntry('spells', s) }, nameOf('spells', s)))))]);
+  } else if (list === 'paths') {
+    head = x.known; chips.push(x.path, x.kind);
+    out.push(sec('About', x.about), sec('Symbols', x.symbols), sec('Ways to honor', x.honor), sec('Days and times', x.days), sec('Words', x.words, h('div', { class: 'words' }, x.words)),
+      x.notes && [h('h2', {}, 'Notes'), h('div', { class: 'note' }, pic('info', 20), h('div', { class: 'text', style: 'font-size:1rem' }, x.notes))]);
   } else {
     const m = Moon.day(x.when);
     head = fmtDate(x.when) + ', ' + fmtTime(x.when); chips.push(x.kind, x.mood, m.name, `Moon in ${SIGNS[m.sign][0]}`);
@@ -102,12 +126,12 @@ function readPage(list, x, win) {
     const casts = Store.live('journal').filter(j => j.spell === x.id).sort((a, b) => b.when - a.when);
     if (casts.length) out.push(h('h2', {}, `Cast ${casts.length === 1 ? 'once' : casts.length + ' times'}`), h('ul', {}, casts.map(j => h('li', {}, h('button', { class: 'link', onclick: () => openEntry('journal', j) }, fmtDate(j.when))))));
   }
-  return h('div', { class: 'scroll page' }, h('div', { class: 'head' }, pic(T.iconOf(x), 48), h('div', { style: 'min-width:0' }, h('h1', {}, nameOf(list, x)), head && h('p', {}, head), h('div', { class: 'chips' }, chips.filter(Boolean).map(c => h('span', { class: 'chip' }, c))))), h('div', { class: 'pad' }, out));
+  return h('div', { class: 'scroll page' }, h('div', { class: 'head' }, bigPic(x, T), h('div', { style: 'min-width:0' }, h('h1', {}, nameOf(list, x)), head && h('p', {}, head), h('div', { class: 'chips' }, chips.filter(Boolean).map(c => h('span', { class: 'chip' }, c))))), h('div', { class: 'pad' }, out));
 }
 
 const localStamp = t => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 function editPage(list, x, win, changed) {
-  const T = TYPES[list];
+  const T = TYPES[typeOf(list, x)];
   const field = ([k, label, kind]) => {
     const set = v => { x[k] = v; changed(); };
     const input = Array.isArray(kind) ? combo(kind.includes(x[k] || '') ? kind : [...kind, x[k]], x[k] || '', set, label)
@@ -122,11 +146,11 @@ function editPage(list, x, win, changed) {
   const drawGrid = () => fill(grid, attachGrid(x, () => { changed(); drawGrid(); }));
   drawGrid();
   return h('div', { class: 'scroll pad' }, field(T.fields[0]), h('div', { class: 'cols' }, fields.filter(small).map(field)), fields.filter(f => !small(f)).map(field),
-    h('fieldset', {}, h('legend', {}, 'Attached'), grid, h('button', { class: 'btn', onclick: e => attachMenu(x, under(e), () => { changed(); drawGrid(); }) }, 'Attach something')));
+    h('fieldset', {}, h('legend', {}, 'Attached'), (list === 'ingredients' || list === 'paths') && h('p', { style: 'color:var(--dim);margin-bottom:.5rem' }, 'The first photo you attach becomes the picture on this page.'), grid, h('button', { class: 'btn', onclick: e => attachMenu(x, under(e), () => { changed(); drawGrid(); }) }, 'Attach something')));
 }
 
 function openEntry(list, x, editing) {
-  const T = TYPES[list], filled = () => T.fields.some(([k, , kind]) => !Array.isArray(kind) && kind !== 'when' && x[k]) || (x.attach || []).length;
+  const T = TYPES[typeOf(list, x)], filled = () => T.fields.some(([k, , kind]) => !Array.isArray(kind) && kind !== 'when' && x[k]) || (x.attach || []).length;
   WM.open({
     id: list + ':' + x.id, title: nameOf(list, x), icon: T.iconOf(x), w: 40, h: 46,
     build: win => {
@@ -139,7 +163,7 @@ function openEntry(list, x, editing) {
       const draw = () => {
         if (x.deleted) { WM.closeId(win.id); return; }
         const old = root.querySelector('.scroll'), top = old ? old.scrollTop : 0;
-        const starBtn = h('button', { class: 'tool' + (x.star ? ' on' : ''), onclick: () => { x.star = !x.star; changed(); draw(); Store.changed(); } }, x.star ? '★' : '☆', list === 'ingredients' ? 'On shelf' : 'Favorite');
+        const starBtn = h('button', { class: 'tool' + (x.star ? ' on' : ''), onclick: () => { x.star = !x.star; changed(); draw(); Store.changed(); } }, x.star ? '★' : '☆', list === 'ingredients' ? (x.star ? 'I have it' : 'Mark as mine') : 'Favorite');
         fill(root, h('div', { class: 'bar' },
           h('button', { class: 'tool', onclick: () => { editing = !editing; if (!editing) Store.changed(); draw(); } }, pic(editing ? 'search' : 'journal', 20), editing ? 'Read' : 'Edit'), starBtn,
           list === 'spells' && !x.isNew && h('button', { class: 'tool', onclick: () => { const j = Store.add('journal', { kind: 'Ritual', when: Date.now(), title: 'Cast: ' + nameOf(list, x), body: '', attach: [], spell: x.id }); openEntry('journal', j, true); } }, pic('candle', 20), 'Cast it'),
@@ -161,6 +185,25 @@ function openEntry(list, x, editing) {
   });
 }
 function balloonBin(name, undo) { document.querySelectorAll('.balloon').forEach(b => b.remove()); balloon('Moved to the Recycle Bin', `"${name}" can be restored from there. Tap here to undo.`, undo, 'bin'); }
+
+// ---- Pictures of ingredients. The person's own photo comes first, then the one that came with the app. ----
+const PICS = new Set(SEED_INGR.map(r => r[0].toLowerCase()));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function picOf(x, T) {
+  const own = (x.attach || []).map(a => a.t === 'photos' && attached(a)).find(Boolean);
+  if (own) return { src: media(own.files[1]), own };
+  const t = (x.title || '').trim().toLowerCase();
+  return T !== TYPES.paths && PICS.has(t) ? { src: `pics/${slug(t)}.webp` } : null;
+}
+function rowPic(x, T) { const p = T.fields === INGR_FIELDS || T === TYPES.paths ? picOf(x, T) : null; return p ? h('img', { class: 'rpic', src: p.src, alt: '', loading: 'lazy' }) : pic(T.iconOf(x), 32); }
+function bigPic(x, T) {
+  const p = T.fields === INGR_FIELDS || T === TYPES.paths ? picOf(x, T) : null;
+  return p ? h('button', { class: 'bpic', 'aria-label': 'See the picture larger', onclick: () => p.own ? openPhoto(p.own) : showPic(x, p) }, h('img', { src: p.src, alt: '' })) : pic(T.iconOf(x), 48);
+}
+function showPic(x, p) {
+  const c = PIC_CREDITS.find(r => r[0].toLowerCase() === x.title.trim().toLowerCase());
+  dialog({ title: x.title, width: 27, body: h('div', {}, h('img', { src: p.src, alt: x.title, style: 'width:100%;display:block' }), h('p', { style: 'color:var(--dim);margin-top:.6rem;font-size:.9rem' }, c ? `${c[1]}. Photo: ${c[2]}, ${c[3]}, cropped.${x.kind === 'Herb' ? ' Do not use this picture to identify wild plants.' : ''}` : 'Drawn for Grimore.')) });
+}
 
 // ---- Attachments ----
 const ATTACH = { photos: ['Photo', 'pictures'], drawings: ['Drawing', 'paint'], sigils: ['Sigil', 'sigil'], voice: ['Voice note', 'voice'] };
@@ -202,10 +245,10 @@ function openSearch() {
     const input = h('input', { placeholder: 'A word from anything you saved', 'aria-label': 'Search everything', oninput: () => draw() });
     const draw = () => {
       const q = input.value.trim().toLowerCase();
-      if (q.length < 2) { fill(box, empty('search', 'Search your spells, ingredients, journal, readings, tarot cards, photos, drawings and voice notes.')); return; }
+      if (q.length < 2) { fill(box, empty('search', 'Search your spells, ingredients, crystals, deities, journal, readings, tarot cards, photos, drawings and voice notes.')); return; }
       const out = [], add = (label, rows) => rows.length && out.push(h('div', { class: 'group' }, `${label} (${rows.length})`), ...rows.slice(0, 30));
-      const row = (ic, name, sub, run) => h('button', { class: 'row', onclick: run }, pic(ic, 28), h('div', {}, h('b', {}, name), sub && h('small', {}, sub)));
-      for (const [l, T] of Object.entries(TYPES)) add(T.title, Store.live(l).filter(x => T.fields.some(([k]) => String(x[k] || '').toLowerCase().includes(q))).map(x => row(T.iconOf(x), nameOf(l, x), T.sub(x), () => openEntry(l, x))));
+      const row = (ic, name, sub, run) => h('button', { class: 'row', onclick: run }, typeof ic === 'string' ? pic(ic, 28) : ic, h('div', {}, h('b', {}, name), sub && h('small', {}, sub)));
+      for (const [l, T] of Object.entries(TYPES)) add(T.title, rowsOf(l).filter(x => T.fields.some(([k]) => String(x[k] || '').toLowerCase().includes(q))).map(x => row(rowPic(x, T), nameOf(l, x), T.sub(x), () => openEntry(listOf(l), x))));
       add('Tarot cards', TAROT.filter(c => [c.name, c.keys, c.up, c.rev, Store.tarot[c.id]].join(' ').toLowerCase().includes(q)).map(c => row('tarot', c.name, c.keys, () => openCard(c))));
       add('Readings', Store.live('readings').filter(r => [r.question, r.notes, ...r.cards.map(c => TAROT_BY[c.id].name)].join(' ').toLowerCase().includes(q)).map(r => row('tarot', r.question || 'Reading', fmtDate(r.created), () => openReading(r))));
       for (const [l, [label, ic]] of Object.entries(ATTACH)) add(label + 's', Store.live(l).filter(x => [x.name, x.notes, x.spec && x.spec.text].join(' ').toLowerCase().includes(q)).map(x => row(ic, x.name || label, fmtDate(x.created), () => openMedia(l, x))));

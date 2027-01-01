@@ -4,14 +4,17 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 
 **To put it on your phone, open the [install](install/) folder.**
 
-![The desktop, a spell, the sigil generator and the moon calendar](install/preview.jpg)
+![The desktop, a crystal, My Supplies and a deity page](install/preview.jpg)
 
 ## What is inside
 
 | Icon | What it does |
 | --- | --- |
-| Spellbook | 27 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
-| Ingredients | 146 herbs, crystals, candles, oils and kitchen items, with uses and safety notes. Linked to the spells that use them. |
+| Spellbook | 60 starter spells you can edit or delete, and room for your own. "Cast it" logs a casting in your journal. |
+| Ingredients | Herbs, candles, oils and kitchen items, each with a picture, magical uses, element, planet, substitutes and safety notes. Linked to the spells that use them. |
+| Crystals | 57 crystals, with the same details. |
+| My Supplies | Tick what you own, and see which spells you can cast now, with a substitute, or not yet. |
+| Deities and Paths | 104 pages on Greek, Roman, Celtic, Norse, Egyptian and other traditions, with Christian and Catholic saints, angels, psalms and prayers. |
 | Journal | Dated entries stamped with that day's moon phase and sign. |
 | Tarot | The 1909 Rider-Waite-Smith deck, seven spreads, your own card notes, and saved readings. |
 | Moon Phases | Tonight's moon, a calendar, a phase guide and the eight sabbats. Worked out on the phone. |
@@ -21,11 +24,11 @@ A private grimoire for the Samsung Galaxy S26 Ultra, dressed up as a dark Window
 | My Pictures | Photos kept inside the app, out of your gallery. |
 | Voice Notes | A recorder with a waveform. |
 
-Themes: classic XP blue, purple, blood red and toxic green.
+Themes: classic XP blue, purple, blood red and toxic green. There are also wallpapers, startup sounds and screensavers, a home screen widget, and reminders for full moons, new moons and sabbats.
 
 ## Privacy
 
-The app has no internet permission, so it cannot send anything anywhere. Entries live in the app's private storage, and cloud backup is turned off. **Uninstalling the app deletes your grimoire**, so turn on the weekly backup in Control Panel, under Backup and restore.
+The app has no internet permission, so it cannot send anything anywhere. Reminders are worked out on the phone. Entries live in the app's private storage, and cloud backup is turned off. **Uninstalling the app deletes your grimoire**, so turn on the weekly backup in Control Panel, under Backup and restore.
 
 The weekly backup copies new things to a folder you choose, such as one on a USB drive. Copies are stored under names that the gallery does not recognize as pictures. Restoring adds what is missing and leaves the rest alone. Backups are not encrypted.
 
@@ -33,14 +36,16 @@ Nothing you write in the app is in this repository.
 
 ## For developers
 
-The interface is plain HTML, CSS and JavaScript in `app/assets/www`, shown in an Android WebView. `app/java` holds the small native part: storage, recording, camera, backup and the lock. There are no libraries to download.
+The interface is plain HTML, CSS and JavaScript in `app/assets/www`, shown in an Android WebView. `app/java` holds the small native part: storage, recording, camera, backup, reminders, the widget and the lock. There are no libraries to download.
 
 - Build: `./build.sh` (its first lines say what it needs)
 - Check: `NODE_PATH=$(npm root -g) node dev/test.js` (needs Playwright)
-- Check the backup code: `dev/check-backup.sh` (its first lines say what it needs)
+- Check the backup and reminder code: `dev/check-java.sh` (its first lines say what it needs)
 
 ## Credits
 
+- Plant photos: from [iNaturalist](https://www.inaturalist.org/), shared under CC0 or CC BY. Each photographer is named in the app, in Help under Photo credits, and in `app/assets/www/js/content-credits.js`. Photos were cropped and resized.
+- Mineral photos: [Smithsonian National Museum of Natural History](https://www.si.edu/openaccess), CC0. Other ingredient pictures, the wallpapers, screensavers and sounds were made for this app.
 - Tarot pictures: the original 1909 deck drawn by Pamela Colman Smith, in the public domain, scanned by Holly Voley, [via Taro's Tarot](https://tarostarot.com/tarot-card-data). Rider-Waite is a trademark of U.S. Games Systems, which has no part in this app.
 - Interface font: Tahoma replacement from the [Wine project](https://www.winehq.org/), under the LGPL 2.1 or later.
 - Windows XP is a Microsoft product. This is a personal tribute with its own artwork, and Microsoft has no part in it.

@@ -23,6 +23,11 @@ Google is adding a check for apps from outside the Play Store, and plans to brin
 
 Install the newer `Grimore.apk` over the old one in the same way. Your grimoire stays as it is. **Do not uninstall the old version first, because that deletes everything in it.**
 
+## Reminders and the widget
+
+- **Reminders:** Grimore asks the first time you open it. To change which ones you get, and when, open **Control Panel > Reminders and widget**. **Send a test** shows one right away. Samsung can hold back apps you rarely open, so if reminders stop, open the phone's **Settings > Apps > Grimore > Battery** and choose **Unrestricted**.
+- **Widget:** tap **Add to Home screen** in the same window.
+
 ## Before you rely on it
 
 Your entries are only on your phone, so a backup is the only way to get them back if the phone is lost.

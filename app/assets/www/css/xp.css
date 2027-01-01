@@ -260,4 +260,18 @@ table.list td:last-child { text-align: right; color: var(--dim); }
 .cpl { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .5rem; padding: .8rem; }
 .cpl button { background: none; border: 1px solid transparent; border-radius: 4px; display: grid; justify-items: center; gap: .35rem; padding: .7rem .3rem; text-align: center; }
 .cpl button:active { background: var(--c); border-color: var(--a); }
+.walls { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.walls button { border: 2px solid var(--line); border-radius: 4px; background: #0d0d13; padding: 3px 3px .3rem; font-size: .8rem; line-height: 1.2; display: flex; flex-direction: column; gap: .3rem; }
+.walls button.on { border-color: #fff; }
+.walls button > div { width: 100%; aspect-ratio: 3 / 4; overflow: hidden; }
+.walls svg.scene { width: 100%; height: 100%; display: block; }
+.walls svg * { animation: none; }
+
+/* ---- Pictures, supplies, screensaver ---- */
+.rpic { width: 3.1rem; height: 3.1rem; flex: none; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.bpic { flex: none; width: 6.4rem; height: 6.4rem; padding: 3px; background: #f4f4f6; border: 0; border-radius: 3px; box-shadow: 1px 2px 7px rgba(0,0,0,.6); }
+.bpic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.have { color: #8fe07a; font-size: .88em; } .swap { color: #ffd766; font-size: .88em; } .miss { color: #ff9a8a; font-size: .88em; }
+#saver { position: fixed; inset: 0; z-index: 150; background: #000; touch-action: none; }
+#saver canvas { width: 100%; height: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }

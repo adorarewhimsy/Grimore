@@ -85,7 +85,7 @@ function openVoice(play) {
     on('recfail', m => { clearInterval(Rec.timer); if (Rec.id) Native.deleteMedia(Rec.id); Rec.id = null; idle(); note.textContent = 'Tap Record and speak.'; msgBox({ icon: 'error', title: 'Voice Notes', text: m || 'That recording was too short to save.' }); });
     btn.addEventListener('click', () => { if (Rec.id) { stopRec(); return; } audio.pause(); Rec.id = uid() + '.m4a'; Rec.started = Date.now(); note.textContent = 'Starting the microphone.'; Native.startRecording(Rec.id); });
     playBtn.addEventListener('click', () => { if (audio.paused) audio.play(); else audio.pause(); });
-    for (const e of ['play', 'pause', 'ended']) audio.addEventListener(e, () => { idle(); if (e === 'ended') paint(current.wave); });
+    for (const e of ['play', 'pause', 'ended']) audio.addEventListener(e, () => { if (audio.paused || audio.ended) Playing.delete(audio); else Playing.add(audio); idle(); if (e === 'ended') paint(current.wave); });
     audio.addEventListener('timeupdate', () => { if (!current || Rec.id) return; time.textContent = `${fmtLen(audio.currentTime)} / ${fmtLen(current.length)}`; paint(current.wave, audio.currentTime / current.length); });
     audio.addEventListener('error', () => { if (audio.src && url) msgBox({ icon: 'error', title: 'Voice Notes', text: 'This recording could not be played.' }); });
     canvas.addEventListener('click', e => { if (current && !Rec.id) { const r = canvas.getBoundingClientRect(); audio.currentTime = Math.min(current.length - .1, (e.clientX - r.left) / r.width * Math.max(60, current.wave.length) / current.wave.length * current.length); } });
@@ -106,7 +106,7 @@ function openVoice(play) {
           '-', { icon: 'bin', label: 'Move to Recycle Bin', do: () => { Store.trash('voice', v); balloonBin(v.name, () => Store.restore('voice', v)); } }], ...under(e)); } }, '⋯'))) : [empty('voice', 'No voice notes yet.')]));
     };
     WM.watch(win, draw);
-    win.cleanups.push(() => { audio.pause(); if (url) URL.revokeObjectURL(url); });
+    win.cleanups.push(() => { audio.pause(); Playing.delete(audio); if (url) URL.revokeObjectURL(url); });
     win.onclose = () => { if (!Rec.id) return; msgBox({ title: 'Voice Notes', text: 'Stop the recording first.' }); return false; };
     setTimeout(() => { paint([]); if (play && play.files) win.play(play); }, 60);
     return h('div', { class: 'pane' }, h('div', { class: 'pad', style: 'display:grid;gap:.6rem;border-bottom:1px solid var(--line)' }, canvas, h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:1rem' }, time, note), h('div', { class: 'btns', style: 'flex-wrap:nowrap' }, btn, playBtn)), list);

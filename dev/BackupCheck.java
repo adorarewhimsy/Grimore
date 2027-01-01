@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.zip.*;
 import org.json.JSONObject;
 
-/** Checks saving, backup files and the weekly folder copy on a computer. See dev/check-backup.sh. */
+/** Checks saving, backup files and the weekly folder copy on a computer. See dev/check-java.sh. */
 public class BackupCheck {
     static int bad = 0;
     static void ok(boolean b, String what) { System.out.println((b ? "ok   " : "FAIL ") + what); if (!b) bad++; }

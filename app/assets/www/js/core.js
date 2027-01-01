@@ -34,8 +34,8 @@ function waitFor(...types) {
 }
 
 // ---- Saving ----
-const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings'];
-const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true };
+const LISTS = ['spells', 'ingredients', 'journal', 'photos', 'drawings', 'sigils', 'voice', 'readings', 'paths'];
+const DEFAULTS = { theme: 'blue', wall: 'hill', south: false, sounds: true, size: 1, name: '', places: {}, penOnly: false, tip: true, tune: 'dream', saver: 'stars', saverWait: 2, remind: null, remindFull: true, remindNew: true, remindSabbat: true, remindWhen: 'day', remindHour: 9 };
 const Store = {
   data: {}, settings: {}, tarot: {}, practice: {}, timers: {}, listeners: new Set(), broken: [],
   read(name, fallback) {
@@ -82,6 +82,15 @@ async function saveCanvas(name, canvas, type = 'image/png', quality = .88) {
 const media = name => '/media/' + name;
 
 // ---- Sounds, made on the spot ----
+/** Startup sounds, all written for this app. T(pitch, start, length, loudness, shape) plays one note. */
+const TUNES = {
+  dream: ['Moonrise', T => [[220, 0], [329.6, .18], [440, .36], [523.3, .56], [659.3, .8]].forEach(([f, t]) => { T(f, t, 2.2, .06); T(f * 2, t, 1.4, .018, 'triangle'); })],
+  bells: ['Crystal bells', T => [[1046.5, 0], [1318.5, .16], [1568, .32], [2093, .5], [1568, .78], [2637, 1]].forEach(([f, t]) => { T(f, t, 1.5, .035); T(f * 2.76, t, .5, .01); T(f / 2, t, 1.1, .015); })],
+  temple: ['Temple gong', T => [[98, 2.9, .1], [146.8, 2.6, .06], [207, 2.1, .035], [295, 1.6, .025], [443, 1.1, .015]].forEach(([f, n, v], i) => { T(f, i * .012, n, v); T(f * 1.007, i * .012, n, v * .7); })],
+  box: ['Music box', T => [[880, 0], [1108.7, .2], [1318.5, .4], [1760, .6], [1480, .9], [1318.5, 1.1], [1108.7, 1.3], [1760, 1.6]].forEach(([f, t]) => { T(f, t, .9, .04, 'triangle'); T(f * 3, t, .25, .008); })],
+  hearth: ['Warm hearth', T => [[174.6, 0], [220, 0], [261.6, 0], [196, .7], [246.9, .7], [329.6, .7], [130.8, 1.3], [261.6, 1.3], [392, 1.3]].forEach(([f, t]) => { T(f, t, 1.7, .035, 'triangle'); T(f * 1.004, t, 1.7, .02); })],
+  none: ['Silence', () => {}],
+};
 const Sound = {
   ctx: null,
   tone(freq, at, len, vol = .08, type = 'sine') {
@@ -96,10 +105,12 @@ const Sound = {
       this.ctx = this.ctx || new AudioContext();
       if (this.ctx.state === 'suspended') this.ctx.resume();
       const T = (...a) => this.tone(...a);
-      if (name === 'boot') [[220, 0], [329.6, .18], [440, .36], [523.3, .56], [659.3, .8]].forEach(([f, t]) => { T(f, t, 2.2, .06); T(f * 2, t, 1.4, .018, 'triangle'); });
+      if (name === 'boot') name = Store.settings.tune;
+      if (TUNES[name]) TUNES[name][1](T);
       if (name === 'open') T(880, 0, .07, .025, 'triangle');
       if (name === 'ding') { T(587, 0, .5, .08); T(880, .03, .4, .04); }
       if (name === 'card') { T(300, 0, .06, .05, 'triangle'); T(620, .05, .12, .035, 'triangle'); }
+      if (name === 'off') [[659.3, 0], [523.3, .14], [440, .28], [329.6, .44]].forEach(([f, t]) => T(f, t, .8, .05));
       if (name === 'done') { T(659, 0, .35, .06); T(988, .12, .6, .06); }
     } catch (e) { /* a phone without sound still works */ }
   },
