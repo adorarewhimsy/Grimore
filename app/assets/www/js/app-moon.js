@@ -24,9 +24,9 @@ function calTab() {
   const root = h('div', { class: 'scroll pad page' });
   const draw = () => {
     const y = calAt.getFullYear(), mo = calAt.getMonth(), lead = calAt.getDay(), count = new Date(y, mo + 1, 0).getDate();
-    const marked = new Set(FESTIVALS.flatMap(f => [y - 1, y].map(n => dayStart(festAt(f, n).at)))), entries = Store.live('journal'), on = t => entries.filter(e => new Date(e.when).toDateString() === new Date(t).toDateString());
+    const marked = new Set(FESTIVALS.flatMap(f => [y - 1, y].map(n => dayStart(festAt(f, n).at)))), entries = Store.live('journal'), pulls = Store.live('readings'), on = t => entries.filter(e => new Date(e.when).toDateString() === new Date(t).toDateString()), pulled = t => pulls.filter(x => new Date(readingWhen(x)).toDateString() === new Date(t).toDateString());
     const step = n => () => { calAt = new Date(y, mo + n, 1); calSel = +calAt; draw(); };
-    const days = Array.from({ length: count }, (_, i) => { const t = +new Date(y, mo, i + 1), d = Moon.day(t); return h('button', { class: [t === +today && 'today', t === calSel && 'sel', on(t).length && 'has', marked.has(t) && 'fest'].filter(Boolean).join(' '), 'aria-label': `${fmtDate(t)}, ${d.name}`, onclick: () => { calSel = t; draw(); } }, String(i + 1), h('span', { style: 'display:flex', html: Moon.svg(d.exact ? { 'New Moon': 0, 'First Quarter': 90, 'Full Moon': 180, 'Last Quarter': 270 }[d.name] : d.angle, 24, Store.settings.south) })); });
+    const days = Array.from({ length: count }, (_, i) => { const t = +new Date(y, mo, i + 1), d = Moon.day(t); return h('button', { class: [t === +today && 'today', t === calSel && 'sel', (on(t).length || pulled(t).length) && 'has', marked.has(t) && 'fest'].filter(Boolean).join(' '), 'aria-label': `${fmtDate(t)}, ${d.name}`, onclick: () => { calSel = t; draw(); } }, String(i + 1), h('span', { style: 'display:flex', html: Moon.svg(d.exact ? { 'New Moon': 0, 'First Quarter': 90, 'Full Moon': 180, 'Last Quarter': 270 }[d.name] : d.angle, 24, Store.settings.south) })); });
     const d = Moon.day(calSel), fests = festsOn(calSel);
     fill(root, 
       h('div', { class: 'calhead' }, h('button', { class: 'btn', 'aria-label': 'Previous month', onclick: step(-1) }, '◂'), h('b', { style: 'font-size:1.15rem' }, fmtDate(calAt, { month: 'long', year: 'numeric' })), h('button', { class: 'btn', 'aria-label': 'Next month', onclick: step(1) }, '▸')),
@@ -34,7 +34,8 @@ function calTab() {
       h('h2', {}, fmtDate(calSel)), h('div', { class: 'text' }, `${d.name}${d.exact ? ', exact at ' + fmtTime(d.exact.at) : ''}. ${Math.round(d.lit * 100)}% lit, in ${SIGNS[d.sign][0]}.`),
       fests.map(f => h('button', { class: 'row', onclick: () => openFestival(f) }, festPic(f, 30), h('div', {}, h('b', {}, f.title), h('small', {}, `${f.also} (${WHEELS[f.wheel]})`)))),
       on(calSel).map(e => h('button', { class: 'row', onclick: () => openEntry('journal', e) }, pic('journal', 26), h('div', {}, h('b', {}, nameOf('journal', e))))),
-      h('div', { class: 'btns', style: 'margin-top:.8rem' }, h('button', { class: 'btn', onclick: () => { const w = new Date(calSel), n = new Date(); w.setHours(n.getHours(), n.getMinutes()); openEntry('journal', newEntry('journal', { when: +w }), true); } }, 'Write for this day')));
+      pulled(calSel).map(x => h('button', { class: 'row', onclick: () => openReading(x) }, pic('tarot', 26), h('div', {}, h('b', {}, readingTitle(x)), h('small', {}, readingCards(x).map(cardSays).join(', '))))),
+      h('div', { class: 'btns', style: 'margin-top:.8rem' }, h('button', { class: 'btn', onclick: () => { const w = new Date(calSel), n = new Date(); w.setHours(n.getHours(), n.getMinutes()); openEntry('journal', newEntry('journal', { when: +w }), true); } }, 'Write for this day'), h('button', { class: 'btn', onclick: () => { const w = new Date(calSel), n = new Date(); w.setHours(n.getHours(), n.getMinutes()); openReading({ ...newReading(), when: +w }, true); } }, 'Log tarot cards')));
   };
   draw();
   return root;

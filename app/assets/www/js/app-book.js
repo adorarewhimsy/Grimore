@@ -248,13 +248,13 @@ function openSearch() {
     const input = h('input', { placeholder: 'A word from anything you saved', 'aria-label': 'Search everything', oninput: () => draw() });
     const draw = () => {
       const q = input.value.trim().toLowerCase();
-      if (q.length < 2) { fill(box, empty('search', 'Search your spells, ingredients, crystals, deities, festivals, journal, readings, tarot cards, photos, drawings and voice notes.')); return; }
+      if (q.length < 2) { fill(box, empty('search', 'Search your spells, ingredients, crystals, deities, festivals, journal, tarot diary, tarot cards, photos, drawings and voice notes.')); return; }
       const out = [], add = (label, rows) => rows.length && out.push(h('div', { class: 'group' }, `${label} (${rows.length})`), ...rows.slice(0, 30));
       const row = (ic, name, sub, run) => h('button', { class: 'row', onclick: run }, typeof ic === 'string' ? pic(ic, 28) : ic, h('div', {}, h('b', {}, name), sub && h('small', {}, sub)));
       for (const [l, T] of Object.entries(TYPES)) add(T.title, rowsOf(l).filter(x => T.fields.some(([k]) => String(x[k] || '').toLowerCase().includes(q))).map(x => row(rowPic(x, T), nameOf(l, x), T.sub(x), () => openEntry(listOf(l), x))));
       add('Festivals', FESTIVALS.filter(f => Object.values(f).join(' ').toLowerCase().includes(q)).map(f => row(festPic(f, 30), f.title, f.also, () => openFestival(f))));
       add('Tarot cards', TAROT.filter(c => [c.name, c.keys, c.up, c.rev, Store.tarot[c.id]].join(' ').toLowerCase().includes(q)).map(c => row('tarot', c.name, c.keys, () => openCard(c))));
-      add('Readings', Store.live('readings').filter(r => [r.question, r.notes, ...r.cards.map(c => TAROT_BY[c.id].name)].join(' ').toLowerCase().includes(q)).map(r => row('tarot', r.question || 'Reading', fmtDate(r.created), () => openReading(r))));
+      add('Tarot diary', Store.live('readings').filter(r => readingText(r).includes(q)).map(r => row('tarot', readingTitle(r), fmtDate(readingWhen(r)), () => openReading(r))));
       for (const [l, [label, ic]] of Object.entries(ATTACH)) add(label + 's', Store.live(l).filter(x => [x.name, x.notes, x.spec && x.spec.text].join(' ').toLowerCase().includes(q)).map(x => row(ic, x.name || label, fmtDate(x.created), () => openMedia(l, x))));
       fill(box, ...(out.length ? out : [empty('search', `Nothing matches "${input.value.trim()}".`)]));
     };
@@ -271,10 +271,10 @@ function openBin() {
       if (await msgBox({ title: 'Empty Recycle Bin', icon: 'warn', text: `Delete ${plural(n, 'item')} for good? This cannot be undone.`, buttons: [['Delete', true, true], ['Cancel', null]] })) gone().forEach(([l, x]) => Store.destroy(l, x));
     } }, pic('bin', 22), 'Empty Recycle Bin');
     const gone = () => LISTS.flatMap(l => Store.data[l].filter(x => x.deleted).map(x => [l, x])).sort((a, b) => b[1].deleted - a[1].deleted);
-    const label = { ...Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, [t.one, t.icon]])), ...ATTACH, readings: ['Reading', 'tarot'] };
+    const label = { ...Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, [t.one, t.icon]])), ...ATTACH, readings: ['Tarot entry', 'tarot'] };
     WM.watch(win, () => {
       const all = gone(); clear.disabled = !all.length;
-      fill(box, ...(all.length ? all.map(([l, x]) => h('div', { class: 'row' }, pic(label[l][1], 28), h('div', {}, h('b', {}, l === 'readings' ? x.question || 'Reading' : nameOf(l, x)), h('small', {}, `${label[l][0]}, deleted ${fmtDate(x.deleted, { day: 'numeric', month: 'short' })}`)), h('button', { class: 'btn', onclick: () => Store.restore(l, x) }, 'Restore'))) : [empty('bin', 'The Recycle Bin is empty. Things you delete wait here until you empty it.')]));
+      fill(box, ...(all.length ? all.map(([l, x]) => h('div', { class: 'row' }, pic(label[l][1], 28), h('div', {}, h('b', {}, l === 'readings' ? readingTitle(x) : nameOf(l, x)), h('small', {}, `${label[l][0]}, deleted ${fmtDate(x.deleted, { day: 'numeric', month: 'short' })}`)), h('button', { class: 'btn', onclick: () => Store.restore(l, x) }, 'Restore'))) : [empty('bin', 'The Recycle Bin is empty. Things you delete wait here until you empty it.')]));
     });
     return h('div', { class: 'pane' }, h('div', { class: 'bar' }, clear), box);
   } });
